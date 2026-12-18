@@ -1,0 +1,16 @@
+vlib work
+vlog  S10_DVR24Basis.v
+vlog  S11_FIR24Prods.v
+vlog  S12_FIRTree4.v
+vlog  S13_FIRFinalSum.v
+vlog  S14_ULQuant.v
+vlog  S1_PreGain.v
+vlog  S2_DecompEnv.v
+vlog  S3_DecompGain.v
+vlog  S4_DecompApply.v
+vlog  S5_BeamIQ.v
+vlog  S6_CFREnv.v
+vlog  S7_CFRGain.v
+vlog  S8_CFRApply.v
+vlog  S9_DVREnv.v
+vlog  AI_ORU_7P2X_DUT.v

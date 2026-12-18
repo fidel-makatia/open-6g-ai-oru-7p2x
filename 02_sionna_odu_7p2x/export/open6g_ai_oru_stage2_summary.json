@@ -1,0 +1,1034 @@
+{
+  "domain_labels": {
+    "antenna_em": "[SIMULATED \u2014 FULL-WAVE ANSYS HFSS 2025 R2 7.80 GHz 8-PORT (2x2 DUAL-POL 4T4R) O-RU PANEL]",
+    "odu_phy_and_rt": "[SIMULATED \u2014 OFFICIAL NVIDIA SIONNA PHY 2.2.1 (5G NR LDPC) + SIONNA RT CUDA AD + NVLABS/NEURAL_RX ARCHITECTURE ON RTX 4070 GPU]",
+    "pa_digital_twin": "[MEASUREMENT-CALIBRATED RFTWIN6G (3.5 GHz APA_200MHz GaN PA BEHAVIORAL NONLINEARITY APPLIED TO 200 MHz BASEBAND)]",
+    "transport_boundary_note": "Byte-exact O-RAN.WG4.CUS.0 eCPRI v2.0 C/U-Plane packets & AXI4-Stream Split-7.2x payloads verified in hardware DMA; AUP-ZU3 does not host a physical 25G SFP28 optical transceiver or OTA RF upconverter."
+  },
+  "carrier_freq_ghz": 7.8,
+  "sionna_rt_sector_ad_gain_db": 2.464,
+  "ecpri_packet_audit": {
+    "cplane_type1_bytes": 24,
+    "uplane_16prb_bfp9_bytes": 466,
+    "uplane_16prb_aifh4_bytes": 226,
+    "uplane_payload_reduction_pct_vs_bfp9": 51.5
+  },
+  "fronthaul_rate_comparison": [
+    {
+      "method": "FP16",
+      "iq_bitwidth": 16,
+      "bits_per_prb_per_port": 384,
+      "ecpri_payload_bytes_per_symbol": 6352,
+      "line_rate_gbps_4t4r_100mhz": 11.3541,
+      "line_rate_gbps_64t64r_400mhz": 751.436,
+      "compression_ratio_vs_fp16": 1.0,
+      "compression_ratio_vs_bfp9": 0.583
+    },
+    {
+      "method": "BFP14",
+      "iq_bitwidth": 14,
+      "bits_per_prb_per_port": 344,
+      "ecpri_payload_bytes_per_symbol": 5692,
+      "line_rate_gbps_4t4r_100mhz": 10.1714,
+      "line_rate_gbps_64t64r_400mhz": 673.161,
+      "compression_ratio_vs_fp16": 1.116,
+      "compression_ratio_vs_bfp9": 0.651
+    },
+    {
+      "method": "BFP9",
+      "iq_bitwidth": 9,
+      "bits_per_prb_per_port": 224,
+      "ecpri_payload_bytes_per_symbol": 3712,
+      "line_rate_gbps_4t4r_100mhz": 6.6232,
+      "line_rate_gbps_64t64r_400mhz": 438.338,
+      "compression_ratio_vs_fp16": 1.714,
+      "compression_ratio_vs_bfp9": 1.0
+    },
+    {
+      "method": "BFP6",
+      "iq_bitwidth": 6,
+      "bits_per_prb_per_port": 152,
+      "ecpri_payload_bytes_per_symbol": 2524,
+      "line_rate_gbps_4t4r_100mhz": 4.4943,
+      "line_rate_gbps_64t64r_400mhz": 297.443,
+      "compression_ratio_vs_fp16": 2.526,
+      "compression_ratio_vs_bfp9": 1.474
+    },
+    {
+      "method": "AI-FH4",
+      "iq_bitwidth": 4,
+      "bits_per_prb_per_port": 104,
+      "ecpri_payload_bytes_per_symbol": 1732,
+      "line_rate_gbps_4t4r_100mhz": 3.0751,
+      "line_rate_gbps_64t64r_400mhz": 203.514,
+      "compression_ratio_vs_fp16": 3.692,
+      "compression_ratio_vs_bfp9": 2.154
+    }
+  ],
+  "ul_pusch_neural_odu_summary": {
+    "pusch_modulation": "64-QAM (6 bits/RE)",
+    "ldpc_codeblock_k_n": [
+      3456,
+      6912
+    ],
+    "ldpc_code_rate": 0.5,
+    "pusch_grid_shape": [
+      4,
+      14,
+      192
+    ],
+    "neural_odu_parameters": 54476,
+    "onnx_active_provider": "CUDAExecutionProvider",
+    "onnx_rtx4070_slot_inference_ms": 1.709
+  },
+  "ul_pusch_ldpc_bler_curve": [
+    {
+      "snr_db": 5.5,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 1.0,
+      "bler_lmmse_bfp4": 1.0,
+      "bler_neural_bfp4_nowhiten": 1.0,
+      "bler_ai_oru_fh4_neural_odu": 0.99687,
+      "bler_fp16_neural_odu": 0.98438
+    },
+    {
+      "snr_db": 7.0,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 0.98125,
+      "bler_lmmse_bfp4": 1.0,
+      "bler_neural_bfp4_nowhiten": 0.67188,
+      "bler_ai_oru_fh4_neural_odu": 0.06875,
+      "bler_fp16_neural_odu": 0.03125
+    },
+    {
+      "snr_db": 8.5,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 0.15625,
+      "bler_lmmse_bfp4": 0.41563,
+      "bler_neural_bfp4_nowhiten": 0.01562,
+      "bler_ai_oru_fh4_neural_odu": 0.0,
+      "bler_fp16_neural_odu": 0.0
+    },
+    {
+      "snr_db": 10.0,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 0.00313,
+      "bler_lmmse_bfp4": 0.0125,
+      "bler_neural_bfp4_nowhiten": 0.0,
+      "bler_ai_oru_fh4_neural_odu": 0.0,
+      "bler_fp16_neural_odu": 0.0
+    },
+    {
+      "snr_db": 11.5,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 0.00313,
+      "bler_lmmse_bfp4": 0.0,
+      "bler_neural_bfp4_nowhiten": 0.0,
+      "bler_ai_oru_fh4_neural_odu": 0.0,
+      "bler_fp16_neural_odu": 0.0
+    },
+    {
+      "snr_db": 13.0,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 0.0,
+      "bler_lmmse_bfp4": 0.0,
+      "bler_neural_bfp4_nowhiten": 0.0,
+      "bler_ai_oru_fh4_neural_odu": 0.0,
+      "bler_fp16_neural_odu": 0.0
+    },
+    {
+      "snr_db": 14.5,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 0.0,
+      "bler_lmmse_bfp4": 0.0,
+      "bler_neural_bfp4_nowhiten": 0.0,
+      "bler_ai_oru_fh4_neural_odu": 0.0,
+      "bler_fp16_neural_odu": 0.0
+    },
+    {
+      "snr_db": 16.0,
+      "codeblocks_evaluated": 320,
+      "info_bits_evaluated": 1105920,
+      "bler_lmmse_bfp9": 0.0,
+      "bler_lmmse_bfp4": 0.0,
+      "bler_neural_bfp4_nowhiten": 0.0,
+      "bler_ai_oru_fh4_neural_odu": 0.0,
+      "bler_fp16_neural_odu": 0.0
+    }
+  ],
+  "dl_green_oru_pa_benchmark": [
+    {
+      "oru_dl_mode": "1. Backed-Off PA (-14 dB BO, No CFR/DPD)",
+      "pa_drain_efficiency_pct": 11.28,
+      "oru_4t4r_pa_dc_power_w": 501.09,
+      "evm_rms_pct": 0.77,
+      "aclr_worst_dbc": -50.21,
+      "nmse_db": -23.52,
+      "passes_3gpp_256qam_mask": true,
+      "passes_3gpp_64qam_mask": true
+    },
+    {
+      "oru_dl_mode": "2. High-Efficiency PA (68C, No CFR/DPD)",
+      "pa_drain_efficiency_pct": 29.09,
+      "oru_4t4r_pa_dc_power_w": 194.22,
+      "evm_rms_pct": 5.843,
+      "aclr_worst_dbc": -32.22,
+      "nmse_db": -20.84,
+      "passes_3gpp_256qam_mask": false,
+      "passes_3gpp_64qam_mask": false
+    },
+    {
+      "oru_dl_mode": "3. Hard-Clip CFR Only (68C, No DPD)",
+      "pa_drain_efficiency_pct": 29.09,
+      "oru_4t4r_pa_dc_power_w": 194.22,
+      "evm_rms_pct": 5.845,
+      "aclr_worst_dbc": -32.27,
+      "nmse_db": -20.84,
+      "passes_3gpp_256qam_mask": false,
+      "passes_3gpp_64qam_mask": false
+    },
+    {
+      "oru_dl_mode": "4. Open6G AI-O-RU Q2.13 (BFP9 + Soft-CFR + WL-DVR24)",
+      "pa_drain_efficiency_pct": 29.09,
+      "oru_4t4r_pa_dc_power_w": 194.22,
+      "evm_rms_pct": 0.871,
+      "aclr_worst_dbc": -45.8,
+      "nmse_db": -38.51,
+      "passes_3gpp_256qam_mask": true,
+      "passes_3gpp_64qam_mask": true
+    },
+    {
+      "oru_dl_mode": "5. Open6G AI-O-RU Q2.13 (BFP6 [-32% FH] + WL-DVR24)",
+      "pa_drain_efficiency_pct": 29.09,
+      "oru_4t4r_pa_dc_power_w": 194.22,
+      "evm_rms_pct": 2.666,
+      "aclr_worst_dbc": -45.86,
+      "nmse_db": -31.32,
+      "passes_3gpp_256qam_mask": true,
+      "passes_3gpp_64qam_mask": true
+    },
+    {
+      "oru_dl_mode": "6. Open6G AI-O-RU Q2.13 (4b AI-FH4 [-54% FH, 64-QAM])",
+      "pa_drain_efficiency_pct": 29.09,
+      "oru_4t4r_pa_dc_power_w": 194.22,
+      "evm_rms_pct": 7.06,
+      "aclr_worst_dbc": -45.73,
+      "nmse_db": -22.9,
+      "passes_3gpp_256qam_mask": false,
+      "passes_3gpp_64qam_mask": true
+    }
+  ],
+  "dl_pa_dc_power_saved_w_per_4t4r_oru": 306.87,
+  "dl_pa_dc_power_saved_pct": 61.24,
+  "independent_100_frames_manifest": [
+    {
+      "frame_idx": 0,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 5,
+      "temp_c": 78.0,
+      "expected_crc32_u32": 3521976991,
+      "expected_crc32_hex": "0xD1ED1A9F"
+    },
+    {
+      "frame_idx": 1,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 1,
+      "expected_crc32_u32": 2455750023,
+      "expected_crc32_hex": "0x925FC587"
+    },
+    {
+      "frame_idx": 2,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 2,
+      "expected_crc32_u32": 3454087162,
+      "expected_crc32_hex": "0xCDE12FFA"
+    },
+    {
+      "frame_idx": 3,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 3,
+      "expected_crc32_u32": 3839433234,
+      "expected_crc32_hex": "0xE4D91A12"
+    },
+    {
+      "frame_idx": 4,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 4,
+      "expected_crc32_u32": 4138491868,
+      "expected_crc32_hex": "0xF6AC5FDC"
+    },
+    {
+      "frame_idx": 5,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 5,
+      "expected_crc32_u32": 648352903,
+      "expected_crc32_hex": "0x26A51487"
+    },
+    {
+      "frame_idx": 6,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 6,
+      "expected_crc32_u32": 625183288,
+      "expected_crc32_hex": "0x25438A38"
+    },
+    {
+      "frame_idx": 7,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 7,
+      "expected_crc32_u32": 1089673560,
+      "expected_crc32_hex": "0x40F31958"
+    },
+    {
+      "frame_idx": 8,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 8,
+      "expected_crc32_u32": 135667385,
+      "expected_crc32_hex": "0x08161EB9"
+    },
+    {
+      "frame_idx": 9,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 9,
+      "expected_crc32_u32": 3804701118,
+      "expected_crc32_hex": "0xE2C721BE"
+    },
+    {
+      "frame_idx": 10,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 10,
+      "expected_crc32_u32": 3281151122,
+      "expected_crc32_hex": "0xC3926492"
+    },
+    {
+      "frame_idx": 11,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 11,
+      "expected_crc32_u32": 4103428700,
+      "expected_crc32_hex": "0xF4955A5C"
+    },
+    {
+      "frame_idx": 12,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 12,
+      "expected_crc32_u32": 2476552278,
+      "expected_crc32_hex": "0x939D3056"
+    },
+    {
+      "frame_idx": 13,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 13,
+      "expected_crc32_u32": 2594726058,
+      "expected_crc32_hex": "0x9AA860AA"
+    },
+    {
+      "frame_idx": 14,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 14,
+      "expected_crc32_u32": 4260540478,
+      "expected_crc32_hex": "0xFDF2B03E"
+    },
+    {
+      "frame_idx": 15,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 15,
+      "expected_crc32_u32": 3720815153,
+      "expected_crc32_hex": "0xDDC72231"
+    },
+    {
+      "frame_idx": 16,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 0,
+      "expected_crc32_u32": 2491999627,
+      "expected_crc32_hex": "0x9488E58B"
+    },
+    {
+      "frame_idx": 17,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 1,
+      "expected_crc32_u32": 4001841216,
+      "expected_crc32_hex": "0xEE874040"
+    },
+    {
+      "frame_idx": 18,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 2,
+      "expected_crc32_u32": 2871109131,
+      "expected_crc32_hex": "0xAB21A60B"
+    },
+    {
+      "frame_idx": 19,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 3,
+      "expected_crc32_u32": 125981277,
+      "expected_crc32_hex": "0x0782525D"
+    },
+    {
+      "frame_idx": 20,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 4,
+      "expected_crc32_u32": 3160006032,
+      "expected_crc32_hex": "0xBC59DD90"
+    },
+    {
+      "frame_idx": 21,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 5,
+      "expected_crc32_u32": 1961538661,
+      "expected_crc32_hex": "0x74EAB465"
+    },
+    {
+      "frame_idx": 22,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 6,
+      "expected_crc32_u32": 1096739352,
+      "expected_crc32_hex": "0x415EEA18"
+    },
+    {
+      "frame_idx": 23,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 7,
+      "expected_crc32_u32": 276076872,
+      "expected_crc32_hex": "0x10749948"
+    },
+    {
+      "frame_idx": 24,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 8,
+      "expected_crc32_u32": 3723620067,
+      "expected_crc32_hex": "0xDDF1EEE3"
+    },
+    {
+      "frame_idx": 25,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 9,
+      "expected_crc32_u32": 4204045774,
+      "expected_crc32_hex": "0xFA94A5CE"
+    },
+    {
+      "frame_idx": 26,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 10,
+      "expected_crc32_u32": 2487429116,
+      "expected_crc32_hex": "0x944327FC"
+    },
+    {
+      "frame_idx": 27,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 11,
+      "expected_crc32_u32": 497977789,
+      "expected_crc32_hex": "0x1DAE89BD"
+    },
+    {
+      "frame_idx": 28,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 12,
+      "expected_crc32_u32": 3556423983,
+      "expected_crc32_hex": "0xD3FAB92F"
+    },
+    {
+      "frame_idx": 29,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 13,
+      "expected_crc32_u32": 503759530,
+      "expected_crc32_hex": "0x1E06C2AA"
+    },
+    {
+      "frame_idx": 30,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 14,
+      "expected_crc32_u32": 141299593,
+      "expected_crc32_hex": "0x086C0F89"
+    },
+    {
+      "frame_idx": 31,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 15,
+      "expected_crc32_u32": 1287224659,
+      "expected_crc32_hex": "0x4CB97D53"
+    },
+    {
+      "frame_idx": 32,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 0,
+      "expected_crc32_u32": 1211032152,
+      "expected_crc32_hex": "0x482EE258"
+    },
+    {
+      "frame_idx": 33,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 1,
+      "expected_crc32_u32": 3487660782,
+      "expected_crc32_hex": "0xCFE17AEE"
+    },
+    {
+      "frame_idx": 34,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 2,
+      "expected_crc32_u32": 3815600411,
+      "expected_crc32_hex": "0xE36D711B"
+    },
+    {
+      "frame_idx": 35,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 3,
+      "expected_crc32_u32": 2419477,
+      "expected_crc32_hex": "0x0024EB15"
+    },
+    {
+      "frame_idx": 36,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 4,
+      "expected_crc32_u32": 1401625357,
+      "expected_crc32_hex": "0x538B1B0D"
+    },
+    {
+      "frame_idx": 37,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 5,
+      "expected_crc32_u32": 1120090468,
+      "expected_crc32_hex": "0x42C33964"
+    },
+    {
+      "frame_idx": 38,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 6,
+      "expected_crc32_u32": 615588001,
+      "expected_crc32_hex": "0x24B120A1"
+    },
+    {
+      "frame_idx": 39,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 7,
+      "expected_crc32_u32": 4153252814,
+      "expected_crc32_hex": "0xF78D9BCE"
+    },
+    {
+      "frame_idx": 40,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 8,
+      "expected_crc32_u32": 521600803,
+      "expected_crc32_hex": "0x1F16FF23"
+    },
+    {
+      "frame_idx": 41,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 9,
+      "expected_crc32_u32": 4077567817,
+      "expected_crc32_hex": "0xF30ABF49"
+    },
+    {
+      "frame_idx": 42,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 10,
+      "expected_crc32_u32": 2926917013,
+      "expected_crc32_hex": "0xAE753595"
+    },
+    {
+      "frame_idx": 43,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 11,
+      "expected_crc32_u32": 2550571128,
+      "expected_crc32_hex": "0x9806A078"
+    },
+    {
+      "frame_idx": 44,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 12,
+      "expected_crc32_u32": 3050788443,
+      "expected_crc32_hex": "0xB5D7565B"
+    },
+    {
+      "frame_idx": 45,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 13,
+      "expected_crc32_u32": 3631466632,
+      "expected_crc32_hex": "0xD873C888"
+    },
+    {
+      "frame_idx": 46,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 14,
+      "expected_crc32_u32": 1213895456,
+      "expected_crc32_hex": "0x485A9320"
+    },
+    {
+      "frame_idx": 47,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 15,
+      "expected_crc32_u32": 3620093625,
+      "expected_crc32_hex": "0xD7C63EB9"
+    },
+    {
+      "frame_idx": 48,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 0,
+      "expected_crc32_u32": 788792357,
+      "expected_crc32_hex": "0x2F040425"
+    },
+    {
+      "frame_idx": 49,
+      "direction": "DL_7P2X_TX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 1,
+      "expected_crc32_u32": 1094766810,
+      "expected_crc32_hex": "0x4140D0DA"
+    },
+    {
+      "frame_idx": 50,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 2,
+      "expected_crc32_u32": 775953864,
+      "expected_crc32_hex": "0x2E401DC8"
+    },
+    {
+      "frame_idx": 51,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 3,
+      "expected_crc32_u32": 2444469707,
+      "expected_crc32_hex": "0x91B3A5CB"
+    },
+    {
+      "frame_idx": 52,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 4,
+      "expected_crc32_u32": 1788890969,
+      "expected_crc32_hex": "0x6AA04F59"
+    },
+    {
+      "frame_idx": 53,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 5,
+      "expected_crc32_u32": 2143708128,
+      "expected_crc32_hex": "0x7FC663E0"
+    },
+    {
+      "frame_idx": 54,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 6,
+      "expected_crc32_u32": 3617879231,
+      "expected_crc32_hex": "0xD7A474BF"
+    },
+    {
+      "frame_idx": 55,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 7,
+      "expected_crc32_u32": 2789614798,
+      "expected_crc32_hex": "0xA64624CE"
+    },
+    {
+      "frame_idx": 56,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 8,
+      "expected_crc32_u32": 3150466619,
+      "expected_crc32_hex": "0xBBC84E3B"
+    },
+    {
+      "frame_idx": 57,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 9,
+      "expected_crc32_u32": 4245978565,
+      "expected_crc32_hex": "0xFD147DC5"
+    },
+    {
+      "frame_idx": 58,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 10,
+      "expected_crc32_u32": 1255253997,
+      "expected_crc32_hex": "0x4AD1A7ED"
+    },
+    {
+      "frame_idx": 59,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 11,
+      "expected_crc32_u32": 2213258322,
+      "expected_crc32_hex": "0x83EBA452"
+    },
+    {
+      "frame_idx": 60,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 12,
+      "expected_crc32_u32": 3884770007,
+      "expected_crc32_hex": "0xE78CE2D7"
+    },
+    {
+      "frame_idx": 61,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 13,
+      "expected_crc32_u32": 2278369067,
+      "expected_crc32_hex": "0x87CD272B"
+    },
+    {
+      "frame_idx": 62,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 14,
+      "expected_crc32_u32": 825901380,
+      "expected_crc32_hex": "0x313A4144"
+    },
+    {
+      "frame_idx": 63,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 15,
+      "expected_crc32_u32": 1287272063,
+      "expected_crc32_hex": "0x4CBA367F"
+    },
+    {
+      "frame_idx": 64,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 0,
+      "expected_crc32_u32": 1840763788,
+      "expected_crc32_hex": "0x6DB7D38C"
+    },
+    {
+      "frame_idx": 65,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 1,
+      "expected_crc32_u32": 437627891,
+      "expected_crc32_hex": "0x1A15ABF3"
+    },
+    {
+      "frame_idx": 66,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 2,
+      "expected_crc32_u32": 740119997,
+      "expected_crc32_hex": "0x2C1D55BD"
+    },
+    {
+      "frame_idx": 67,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 3,
+      "expected_crc32_u32": 401773677,
+      "expected_crc32_hex": "0x17F2946D"
+    },
+    {
+      "frame_idx": 68,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 4,
+      "expected_crc32_u32": 2296759454,
+      "expected_crc32_hex": "0x88E5C49E"
+    },
+    {
+      "frame_idx": 69,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 5,
+      "expected_crc32_u32": 2312001880,
+      "expected_crc32_hex": "0x89CE5958"
+    },
+    {
+      "frame_idx": 70,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 6,
+      "expected_crc32_u32": 622660020,
+      "expected_crc32_hex": "0x251D09B4"
+    },
+    {
+      "frame_idx": 71,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 7,
+      "expected_crc32_u32": 157194279,
+      "expected_crc32_hex": "0x095E9827"
+    },
+    {
+      "frame_idx": 72,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 8,
+      "expected_crc32_u32": 55071552,
+      "expected_crc32_hex": "0x03485340"
+    },
+    {
+      "frame_idx": 73,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 9,
+      "expected_crc32_u32": 3109653734,
+      "expected_crc32_hex": "0xB9598CE6"
+    },
+    {
+      "frame_idx": 74,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 10,
+      "expected_crc32_u32": 2929071202,
+      "expected_crc32_hex": "0xAE961462"
+    },
+    {
+      "frame_idx": 75,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 11,
+      "expected_crc32_u32": 3479738111,
+      "expected_crc32_hex": "0xCF6896FF"
+    },
+    {
+      "frame_idx": 76,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 12,
+      "expected_crc32_u32": 3778116613,
+      "expected_crc32_hex": "0xE1317C05"
+    },
+    {
+      "frame_idx": 77,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 13,
+      "expected_crc32_u32": 542540270,
+      "expected_crc32_hex": "0x205681EE"
+    },
+    {
+      "frame_idx": 78,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 14,
+      "expected_crc32_u32": 290301799,
+      "expected_crc32_hex": "0x114DA767"
+    },
+    {
+      "frame_idx": 79,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 15,
+      "expected_crc32_u32": 4082164291,
+      "expected_crc32_hex": "0xF350E243"
+    },
+    {
+      "frame_idx": 80,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 0,
+      "expected_crc32_u32": 3758409834,
+      "expected_crc32_hex": "0xE004C86A"
+    },
+    {
+      "frame_idx": 81,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 1,
+      "expected_crc32_u32": 3328042718,
+      "expected_crc32_hex": "0xC65DE6DE"
+    },
+    {
+      "frame_idx": 82,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 2,
+      "expected_crc32_u32": 530828952,
+      "expected_crc32_hex": "0x1FA3CE98"
+    },
+    {
+      "frame_idx": 83,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 3,
+      "expected_crc32_u32": 1490963749,
+      "expected_crc32_hex": "0x58DE4D25"
+    },
+    {
+      "frame_idx": 84,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 4,
+      "expected_crc32_u32": 2962475244,
+      "expected_crc32_hex": "0xB093C8EC"
+    },
+    {
+      "frame_idx": 85,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 5,
+      "expected_crc32_u32": 2916787360,
+      "expected_crc32_hex": "0xADDAA4A0"
+    },
+    {
+      "frame_idx": 86,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 6,
+      "expected_crc32_u32": 2305743445,
+      "expected_crc32_hex": "0x896EDA55"
+    },
+    {
+      "frame_idx": 87,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 7,
+      "expected_crc32_u32": 2853038352,
+      "expected_crc32_hex": "0xAA0DE910"
+    },
+    {
+      "frame_idx": 88,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 8,
+      "expected_crc32_u32": 3349675389,
+      "expected_crc32_hex": "0xC7A7FD7D"
+    },
+    {
+      "frame_idx": 89,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 9,
+      "expected_crc32_u32": 2512574148,
+      "expected_crc32_hex": "0x95C2D6C4"
+    },
+    {
+      "frame_idx": 90,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 10,
+      "expected_crc32_u32": 1579875772,
+      "expected_crc32_hex": "0x5E2AFDBC"
+    },
+    {
+      "frame_idx": 91,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 11,
+      "expected_crc32_u32": 1266027606,
+      "expected_crc32_hex": "0x4B760C56"
+    },
+    {
+      "frame_idx": 92,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 12,
+      "expected_crc32_u32": 2066905554,
+      "expected_crc32_hex": "0x7B3279D2"
+    },
+    {
+      "frame_idx": 93,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 13,
+      "expected_crc32_u32": 3883719635,
+      "expected_crc32_hex": "0xE77CDBD3"
+    },
+    {
+      "frame_idx": 94,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 14,
+      "expected_crc32_u32": 3357591822,
+      "expected_crc32_hex": "0xC820C90E"
+    },
+    {
+      "frame_idx": 95,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 15,
+      "expected_crc32_u32": 1040693637,
+      "expected_crc32_hex": "0x3E07B985"
+    },
+    {
+      "frame_idx": 96,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 0,
+      "expected_crc32_u32": 3824415274,
+      "expected_crc32_hex": "0xE3F3F22A"
+    },
+    {
+      "frame_idx": 97,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 1,
+      "expected_crc32_u32": 1091336928,
+      "expected_crc32_hex": "0x410C7AE0"
+    },
+    {
+      "frame_idx": 98,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "BFP9",
+      "beam_id": 2,
+      "expected_crc32_u32": 2330675713,
+      "expected_crc32_hex": "0x8AEB4A01"
+    },
+    {
+      "frame_idx": 99,
+      "direction": "UL_7P2X_RX",
+      "fronthaul_mode": "AI-FH4",
+      "beam_id": 3,
+      "expected_crc32_u32": 3331356770,
+      "expected_crc32_hex": "0xC6907862"
+    }
+  ],
+  "runtime_seconds": 62.73
+}

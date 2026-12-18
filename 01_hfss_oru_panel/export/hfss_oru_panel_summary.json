@@ -1,0 +1,29 @@
+{
+  "domain_label": "[SIMULATED \u2014 FULL-WAVE ANSYS HFSS 2025 R2 8-PORT (2x2 DUAL-POL 4T4R) 7.80 GHz O-RU PANEL]",
+  "carrier_freq_ghz": 7.8,
+  "wrc23_band_designation": "6G FR3 Upper-Midband Macro O-RU Allocation (7.125\u20138.40 GHz)",
+  "sweep_ghz": [
+    7.4,
+    8.2
+  ],
+  "num_freq_points": 161,
+  "num_ports": 8,
+  "array_topology": "2x2 Planar Dual-Polarized (H/V Orthogonal Coax Probes = 8 Ports / 4T4R Dual-Pol) on Finned Aluminum O-RU Heatsink",
+  "element_pitch_mm": 19.2,
+  "substrate": "30-mil (0.762 mm) Rogers RO4350B (er=3.66, tan_d=0.0037, 35 um Cu)",
+  "s11_hpol_7p8ghz_db": -5.747,
+  "s55_vpol_7p8ghz_db": -5.982,
+  "s21_copol_coupling_7p8ghz_db": -21.22,
+  "s51_xpol_isolation_7p8ghz_db": -26.282,
+  "passivity_max_sigma_across_band": 0.92454,
+  "is_strictly_passive": true,
+  "max_reciprocity_error": 0.0,
+  "embedded_pattern_method": "HFSS_FULLWAVE_8X8_DUALPOL_SMATRIX_COUPLED_ORU_HOUSING_DIFFRACTION",
+  "committed_clean_clone_archives": [
+    "oru_panel_8port_7p8GHz.s8p",
+    "hfss_oru_panel_7p8GHz_patterns.npz",
+    "hfss_oru_panel_sparameters.csv",
+    "hfss_oru_azimuth_beams_7p8GHz.csv"
+  ],
+  "runtime_seconds": 293.0
+}

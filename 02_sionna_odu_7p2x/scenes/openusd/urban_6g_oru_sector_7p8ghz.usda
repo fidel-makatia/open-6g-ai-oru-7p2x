@@ -1,0 +1,59 @@
+#usda 1.0
+(
+    defaultPrim = "Urban_6G_FR3_ORU_Sector"
+    metersPerUnit = 1.0
+    upAxis = "Z"
+    doc = "Open-Source 6G Split-7.2x AI-O-RU 7.80 GHz Urban Sector Digital Twin"
+)
+
+def Xform "Urban_6G_FR3_ORU_Sector"
+{
+    def Cube "StreetGround"
+    {
+        double size = 1.0
+        color3f[] primvars:displayColor = [(0.22, 0.25, 0.29)]
+        double3 xformOp:translate = (0.000, 25.000, -0.150)
+        float3 xformOp:scale = (90.000, 110.000, 0.300)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+    def Cube "TowerMast"
+    {
+        double size = 1.0
+        color3f[] primvars:displayColor = [(0.45, 0.50, 0.56)]
+        double3 xformOp:translate = (0.000, 0.000, 8.250)
+        float3 xformOp:scale = (1.400, 1.400, 16.500)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+    def Cube "BldgWestNorth"
+    {
+        double size = 1.0
+        color3f[] primvars:displayColor = [(0.22, 0.25, 0.29)]
+        double3 xformOp:translate = (-16.500, 24.000, 11.000)
+        float3 xformOp:scale = (14.000, 26.000, 22.000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+    def Cube "BldgEastMid"
+    {
+        double size = 1.0
+        color3f[] primvars:displayColor = [(0.22, 0.25, 0.29)]
+        double3 xformOp:translate = (17.000, 30.000, 13.000)
+        float3 xformOp:scale = (15.000, 28.000, 26.000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+    def Cube "BldgWestFar"
+    {
+        double size = 1.0
+        color3f[] primvars:displayColor = [(0.22, 0.25, 0.29)]
+        double3 xformOp:translate = (-15.500, 56.000, 9.500)
+        float3 xformOp:scale = (13.000, 20.000, 19.000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+    def Cube "BusShelterMet"
+    {
+        double size = 1.0
+        color3f[] primvars:displayColor = [(0.45, 0.50, 0.56)]
+        double3 xformOp:translate = (6.800, 22.000, 1.600)
+        float3 xformOp:scale = (2.400, 5.200, 3.200)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+}

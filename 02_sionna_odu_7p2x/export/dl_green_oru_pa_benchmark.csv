@@ -1,0 +1,7 @@
+oru_dl_mode,pa_drain_efficiency_pct,oru_4t4r_pa_dc_power_w,evm_rms_pct,aclr_worst_dbc,nmse_db,passes_3gpp_256qam_mask,passes_3gpp_64qam_mask
+"1. Backed-Off PA (-14 dB BO, No CFR/DPD)",11.28,501.09,0.77,-50.21,-23.52,True,True
+"2. High-Efficiency PA (68C, No CFR/DPD)",29.09,194.22,5.843,-32.22,-20.84,False,False
+"3. Hard-Clip CFR Only (68C, No DPD)",29.09,194.22,5.845,-32.27,-20.84,False,False
+4. Open6G AI-O-RU Q2.13 (BFP9 + Soft-CFR + WL-DVR24),29.09,194.22,0.871,-45.8,-38.51,True,True
+5. Open6G AI-O-RU Q2.13 (BFP6 [-32% FH] + WL-DVR24),29.09,194.22,2.666,-45.86,-31.32,True,True
+"6. Open6G AI-O-RU Q2.13 (4b AI-FH4 [-54% FH, 64-QAM])",29.09,194.22,7.06,-45.73,-22.9,False,True

@@ -1,0 +1,34 @@
+<scene version="2.1.0">
+    <bsdf type="itu-radio-material" id="mat-concrete">
+        <string name="type" value="concrete"/>
+        <float name="thickness" value="0.35"/>
+    </bsdf>
+    <bsdf type="itu-radio-material" id="mat-metal">
+        <string name="type" value="metal"/>
+        <float name="thickness" value="0.05"/>
+    </bsdf>
+    <shape type="ply" id="StreetGround">
+        <string name="filename" value="meshes/StreetGround.ply"/>
+        <ref id="mat-concrete" name="bsdf"/>
+    </shape>
+    <shape type="ply" id="TowerMast">
+        <string name="filename" value="meshes/TowerMast.ply"/>
+        <ref id="mat-metal" name="bsdf"/>
+    </shape>
+    <shape type="ply" id="BldgWestNorth">
+        <string name="filename" value="meshes/BldgWestNorth.ply"/>
+        <ref id="mat-concrete" name="bsdf"/>
+    </shape>
+    <shape type="ply" id="BldgEastMid">
+        <string name="filename" value="meshes/BldgEastMid.ply"/>
+        <ref id="mat-concrete" name="bsdf"/>
+    </shape>
+    <shape type="ply" id="BldgWestFar">
+        <string name="filename" value="meshes/BldgWestFar.ply"/>
+        <ref id="mat-concrete" name="bsdf"/>
+    </shape>
+    <shape type="ply" id="BusShelterMet">
+        <string name="filename" value="meshes/BusShelterMet.ply"/>
+        <ref id="mat-metal" name="bsdf"/>
+    </shape>
+</scene>

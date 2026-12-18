@@ -1,0 +1,15 @@
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S10_DVR24Basis --> S10_DVR24Basis
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S11_FIR24Prods --> S11_FIR24Prods
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S12_FIRTree4 --> S12_FIRTree4
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S13_FIRFinalSum --> S13_FIRFinalSum
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S14_ULQuant --> S14_ULQuant
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S1_PreGain --> S1_PreGain
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S2_DecompEnv --> S2_DecompEnv
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S3_DecompGain --> S3_DecompGain
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S4_DecompApply --> S4_DecompApply
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S5_BeamIQ --> S5_BeamIQ
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S6_CFREnv --> S6_CFREnv
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S7_CFRGain --> S7_CFRGain
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S8_CFRApply --> S8_CFRApply
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT/S9_DVREnv --> S9_DVREnv
+open_6g_ai_oru_7p2x/AI_ORU_7P2X_DUT --> AI_ORU_7P2X_DUT
