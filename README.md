@@ -1,39 +1,40 @@
-# Open-6G AI-O-RU (`open-6g-ai-oru-7p2x`)
+# Open-6G AI-O-RU v2.0 (`open-6g-ai-oru-7p2x`)
 
-**An Open-Source AI-Native O-RAN Split-7.2x Bidirectional (`DL + UL`) `7.80 GHz` 6G FR3 Digital O-RU Core Verified on Live Zynq UltraScale+ Silicon (`AUP-ZU3`), Co-Designed with NVIDIA Sionna PHY (`5G NR LDPC`), Sionna RT CUDA Differentiable Ray Tracing, and an ONNX GPU Neural Receiver O-DU**
+**A Full 4-Plane (`U-Plane + C-Plane + S-Plane + M-Plane`) O-RAN WG4 Standards-Compliant (`CUS.0-R004-v17.01`, `MP.0-v15.00`, `CONF.0-R004-v11.00`) Category-B & AI-Native `7.80 GHz` 6G FR3 Digital O-RU Verified on Live Zynq UltraScale+ Silicon (`AUP-ZU3`), Co-Designed with On-Fabric `4096-FFT` Low-PHY, `24-Tap WL-DVR24` GaN PA DPD, NVIDIA Sionna PHY (`5G NR LDPC`), Sionna RT CUDA AD, and an ONNX GPU Neural O-DU**
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![O-RAN](https://img.shields.io/badge/O--RAN-WG4_Split--7.2x_eCPRI_v2.0-0057B8.svg)](#2-byte-exact-o-ran-wg4-split-72x-ecpri-v20-fronthaul--4-bit-ai-fh4-codec)
-[![NVIDIA Sionna](https://img.shields.io/badge/NVIDIA-Sionna_PHY_%2B_RT_v2.2.1_%2B_ONNX_GPU_O--DU-76B900.svg)](#3-uplink-co-design-4-bit-ai-fh4-o-ru--nvidia-sionna-5g-nr-ldpc-gpu-neural-o-du)
-[![AMD Zynq UltraScale+](https://img.shields.io/badge/Silicon_Verified-Real_Digital_AUP--ZU3_(XCZU3EG)-E01A4F.svg)](#5-live-zynq-ultrascale-silicon-verification-real-digital-aup-zu3)
+[![O-RAN WG4](https://img.shields.io/badge/O--RAN_WG4_v17.01_%2F_CONF_v11.00-43%2F43_Tests_PASS_(4--Plane_Cat--B_%2B_AI)-0057B8.svg)](#2-head-to-head-comparison-with-sota-open-source-o-rus--43-test-wg4-conformance-campaign)
+[![NVIDIA Sionna](https://img.shields.io/badge/NVIDIA-Sionna_PHY_%2B_RT_v2.2.1_%2B_ONNX_GPU_O--DU-76B900.svg)](#4-uplink-co-design-4-bit-ai-fh4-o-ru--nvidia-sionna-5g-nr-ldpc-gpu-neural-o-du)
+[![AMD Zynq UltraScale+](https://img.shields.io/badge/Silicon_Verified-Real_Digital_AUP--ZU3_(XCZU3EG_%40_150_MHz)-E01A4F.svg)](#6-live-zynq-ultrascale-silicon-verification--ps-vs-pl-c-plane-offload-ablation)
 
-![Open-6G AI-O-RU 60-Second Showcase Preview](docs/video/open6g_ai_oru_7p2x_preview.gif)
+![Open-6G AI-O-RU v2.0 60-Second Showcase Preview](docs/video/open6g_ai_oru_7p2x_preview.gif)
 
-> **Full 60-Second `1920x1080` Blender 5.2 Cycles RTX OptiX Showcase Film:** [`docs/video/open6g_ai_oru_7p2x_60s_1080p.mp4`](docs/video/open6g_ai_oru_7p2x_60s_1080p.mp4) (and full-bitrate master attached to [**GitHub Release `v1.0.0`**](https://github.com/fidel-makatia/open-6g-ai-oru-7p2x/releases/tag/v1.0.0)).
+> **Full 60-Second `1920x1080` Blender 5.2 Cycles RTX OptiX Showcase Film:** Attached as a full-bitrate master asset (`open6g_ai_oru_wg4_v2_aup_zu3_60s_1080p.mp4`) on [**GitHub Release `v2.0.0`**](https://github.com/fidel-makatia/open-6g-ai-oru-7p2x/releases/tag/v2.0.0).
 
 ---
 
-## Executive Summary & Scientific Scope Boundaries
+## Executive Summary & What's New in `v2.0.0`
 
-Next-generation **6G FR3 (`7.125–24.25 GHz`, WRC-23 `7.80 GHz` upper mid-band)** Open Radio Units (**O-RUs**) face two simultaneous physical bottlenecks on the **O-RAN WG4 Split-7.2x** fronthaul interface:
-1. **Uplink (UL) Fronthaul Bandwidth Explosion vs. Analog RF Impairments:** Scaling carrier bandwidths and antenna counts inflates eCPRI U-Plane bitrates, while aggressive naive 4-bit Block Floating Point (`BFP4`) quantization combined with uncalibrated FR3 direct-conversion I/Q mirror-subcarrier leakage and antenna mutual coupling collapses `64-QAM` `5G/6G NR PUSCH` decoding in classical LMMSE O-DUs.
-2. **Downlink (DL) Power-Amplifier Energy Consumption:** Meeting 3GPP TS 38.104 `256-QAM` linearity (`EVM < 3.5%` and `ACLR < -45.0 dBc`) without digital predistortion forces macro GaN PAs into deep power backoff, wasting hundreds of watts of DC power per O-RU panel.
+Open-source O-RAN Split-7.2x Radio Units have historically forced researchers to choose between **standards-compliant 5G NR Category-A protocol/low-PHY stacks** (e.g., UCSD's **SORU**, `arXiv:2612.09502`) that lack Category-B beamforming, learned sub-8-bit fronthaul compression, and nonlinear GaN PA digital predistortion, OR **AI-RAN / DPD accelerators** that omit full wire-format O-RAN WG4 4-plane termination and `4096-point` Low-PHY OFDM/PRACH hardware.
 
-`open-6g-ai-oru-7p2x` solves both bottlenecks inside a **single unified, runtime-reconfigurable 14-stage `II = 1` fixed-point (`Q2.13`) digital O-RU core (`AI_ORU_7P2X_DUT`)**, connecting five engineering domains end-to-end:
-1. **Ansys HFSS 2025 R2 Full-Wave Electromagnetics:** `7.80 GHz` 8-Port (`2x2` Dual-Polarized H/V = `4T4R`) tower-top O-RU subarray panel on Rogers `RO4350B` with finned aluminum heatsink (`|S51| = -26.28 dB` cross-pol isolation, strictly passive `sigma_max = 0.92454 < 1.0`).
-2. **NVIDIA Sionna RT 2.2.1 CUDA Differentiable Sector Calibration + O-RAN WG4 eCPRI v2.0 Transport:** OpenUSD (`.usda`) urban sector scene with `+2.46 dB` gradient-calibrated O-RU orientation and byte-exact eCPRI C-Plane Type 1 (`24 B`) & U-Plane packetization (`-51.5%` packet size vs. `BFP9`).
-3. **NVIDIA Sionna PHY 2.2.1 (`5G NR LDPC`) + `NVlabs/neural_rx`-Architecture ONNX GPU O-DU:** Co-designing the O-RU time-domain I/Q conjugate pre-whitener & **4-Bit Learned Companded Fronthaul Codec (`AI-FH4`, `104 bits/PRB`)** with a `54,476`-parameter 2D time-frequency ResNet O-DU (`1.71 ms/slot` on RTX 4070 `CUDAExecutionProvider`) outperforms `9-bit BFP9 + Classical O-DU LMMSE` (`224 bits/PRB`) while cutting Split-7.2x fronthaul bandwidth by **`53.6%`**.
-4. **Green DL O-RU GaN PA Linearization (`rftwin6g` `APA_200MHz` Physical GaN PA Twin):** Joint Q2.13 Soft-CFR + Conjugate I/Q Pre-Compensation + 24-Tap Widely-Linear Decomposed Vector Rotation (`WL-DVR24`) cuts `4T4R` O-RU PA DC power by **`61.2%` (`-306.9 W` per O-RU)** while meeting 3GPP `256-QAM` EVM & ACLR masks.
-5. **MATLAB R2025a Simulink HDL Coder -> Vivado 2026.1 -> Live AUP-ZU3 (`XCZU3EG`) Silicon HIL:** `0 / 8,192` bit mismatches across Python, Simulink, Vivado `xsim`, and live JTAG OCM readback (`CSU_IDCODE = 0x14710093`, `PL_SIG = 0x06077200`), timing-closed at **`149.999 MHz` (`WNS = +0.356 ns`, `TNS = 0.000 ns`)**, verified across **`100 / 100` distinct bidirectional (`50 DL + 50 UL`) Split-7.2x transactions (`819,200` verified `int16` silicon words)** with **`36.95x`** speedup over L1/L2-cached 128-bit ARMv8 NEON SIMD.
+**`open-6g-ai-oru-7p2x` `v2.0.0` unifies both worlds in a single `150.0 MHz` timing-closed Zynq UltraScale+ (`XCZU3EG`) FPGA architecture:**
+1. **Full 4-Plane O-RAN WG4 Standards Stack (`O-RAN.WG4.CUS.0-R004-v17.01`, `MP.0-v15.00`, `CONF.0-R004-v11.00`):**
+   - **On-Fabric S-Plane (`EtherType 0x88F7`):** Hardware IEEE 1588v2 L2 PTP ingress timestamper, 96-bit (`64b ns + 32b 2^-32 ns`) fractional-NCO PHC, ITU-T G.8275.1 (`domain=24`, `clockClass 248 -> 6 -> 7 -> 248 -> 6`) 30 s holdover state machine (`0.117 ns` RMS), and 650-capture (`2,490 s`) LLS-C1/C2/C3 dynamic wander tracking (`0.0623 ppb < 1.0 ppb`).
+   - **On-Fabric C-Plane (`0x8100 VLAN + 0xAEFE eCPRI msgType 0x02`):** Zero-CPU PL parser for Section Types **`0` (Idle/Guard)**, **`1` (DL/UL + Category-B `Section Extension Type 11` Per-Symbol Complex Beamforming Weights)**, and **`3` (NR `139`-Length Zadoff-Chu Short-PRACH)**, with hardware `T2a`/`Ta3` Delay-Management (`DLM`) Early/On-Time/Late window enforcement, WG4 PM counters, `O(1)` M-Plane epoch invalidation, and a 128-slot BRAM Grant Pacer.
+   - **On-Fabric U-Plane & Unified `4096-Point` Low-PHY (`msgType 0x00` & `0x04` + Xilinx `xfft:9.1`):** Single-bitstream runtime `20 / 40 / 100 MHz` (`51 / 106 / 273 PRBs`) multi-fragment `MTU-1500` segmentation/reassembly across **5 codecs (`UNC16`, `BFP14`, `BFP9`, `MuLaw8`, and `4-Bit AI-FH4`)**, zero-cycle `READ_FIRST` clear-on-read Partial-PRB Zero-Fill (`-68.62 dB` unallocated leakage), `rb=1` interleaved PRB stride (`-68.72 dB` odd-PRB isolation), hardware Late/Absent/`ST0` TX Mute (`0.000` DAC peak), hardware `4096-IFFT/FFT` (`100 MHz` `1024-QAM` silicon EVM `0.041%` DL / `0.041%` UL), and on-fabric `ST3 PRACH` subband peak/energy detection at both band edges (`PRB 0` & `PRB 261`).
+   - **28-Test RFC 6241 / RFC 5277 / RFC 8341 NETCONF/YANG M-Plane Server (`sw_mplane_yang/*.yang`):** IPv4/SSH Call-Home, 30-cycle supervision watchdog + guard-timer disconnect, alarms `17` & `1000`, host-key-verified SFTP + SHA-256 atomic A/B (`SLOT0`/`SLOT1`) zero-reboot software activation, 6-role Hybrid/Hierarchical NACM RBAC + `SHARED-ORU-MULTI-OPERATOR`, and SFTP log uploads.
+2. **6G Category-B, AI-Native Split-7.2x, & Green GaN PA DPD Capabilities (Unsolved in `SORU` §6 Future Work):**
+   - **Learned `4-Bit AI-FH4` (`104 b/PRB`, `-53.6%` vs. `BFP9`) + Conjugate I/Q Whitener + RTX 4070 ONNX GPU `PUSCHNeuralReceiverODU` (`1.71 ms/slot`):** Outperforms classical `9-bit BFP9 + LMMSE` on `7.80 GHz` `5G NR LDPC` `64-QAM` PUSCH (`6.88%` vs. `98.13%` BLER at `7.0 dB` SNR).
+   - **Integrated `4096-IFFT -> Soft-CFR -> 24-Tap WL-DVR24` GaN PA Linearizer:** Cuts `4T4R` O-RU PA DC power by **`61.2%` (`-306.9 W`)** while meeting 3GPP TS 38.104 `256-QAM` masks (`0.87%` EVM, `-45.80 dBc` ACLR).
 
 ### Explicit Measurement vs. Simulation Boundaries
 
 | Subsystem | Provenance Domain Label | Physical Scope & Boundary Qualification |
 | :--- | :--- | :--- |
-| **7.80 GHz 4T4R O-RU Panel** | `[SIMULATED — ANSYS HFSS 2025 R2]` | Full-wave 3D FEM 8-port S-parameters (`161` points, `7.4–8.2 GHz`, `.s8p` + `.npz` committed for clean-clone reproducibility). |
-| **5G NR PUSCH & GPU Neural O-DU** | `[SIMULATED — SIONNA PHY/RT 2.2.1 + ONNX GPU]` | Official `LDPC5GEncoder`/`LDPC5GDecoder` + `NVlabs/neural_rx`-architecture 2D ResNet exported to ONNX and benchmarked on `NVIDIA GeForce RTX 4070` (`CUDAExecutionProvider`). |
-| **GaN PA Behavioral Twin** | `[MEASUREMENT-CALIBRATED RFTWIN6G]` | Behavioral PA model calibrated on physical `3.5 GHz` `APA_200MHz` Ampleon GaN PA hardware measurements (`41.5 dBm`), wrapped with `68°C` die thermal drift & I/Q mismatch. No physical `7.80 GHz` OTA RF upconverter is claimed. |
-| **Digital O-RU Core & AXI-DMA** | `[MEASURED ZYNQ ULTRASCALE+ SILICON]` | Live Real Digital **AUP-ZU3 (`XCZU3EG-2SFVC784E`)** MPSoC silicon (`CSU_IDCODE = 0x14710093`). The `XCZU3EG` is a digital MPSoC (not an RFSoC and without an onboard `25G` SFP28 optical cage); Split-7.2x packets are verified byte-exact over AXI4-Stream DMA (`128-bit @ 150 MHz = 19.2 Gbps`). |
+| **Digital 4-Plane WG4 + `4096-FFT` + `AI_ORU_7P2X_DUT`** | `[MEASURED ZYNQ ULTRASCALE+ SILICON]` | Live **Real Digital AUP-ZU3 (`XCZU3EG-2SFVC784E`)** MPSoC (`CSU_IDCODE = 0x14710093`, `PL_SIG = 0x06077202`). `XCZU3EG` is a digital MPSoC without RFSoC DACs/ADCs or a physical `25G` SFP28 cage; wire-format IEEE 802.3/VLAN/eCPRI/PTP frames (`0x8100/0xAEFE/0x88F7`) stream byte-exact over 128-bit AXI4-Stream DMA (`150.0 MHz = 19.2 Gbps`) through live PL silicon (`oran_wg4_allplanes_subsys` + `xfft:9.1` + `AI_ORU_7P2X_DUT`). |
+| **7.80 GHz 4T4R O-RU Panel** | `[SIMULATED — ANSYS HFSS 2025 R2]` | Full-wave 3D FEM 8-port S-parameters (`161` points, `7.4–8.2 GHz`, `.s8p` + `.npz` committed). |
+| **5G NR PUSCH & GPU Neural O-DU** | `[SIMULATED — SIONNA PHY/RT 2.2.1 + ONNX GPU]` | Official `LDPC5GEncoder`/`LDPC5GDecoder` + `NVlabs/neural_rx`-architecture 2D ResNet benchmarked on `RTX 4070` (`CUDAExecutionProvider`). |
+| **GaN PA Behavioral Twin** | `[MEASUREMENT-CALIBRATED RFTWIN6G]` | Calibrated on physical `3.5 GHz` `OpenDPDv2 APA_200MHz` Ampleon GaN PA measurements (`41.5 dBm`) with `68°C` thermal drift & I/Q mismatch. No physical `7.80 GHz` OTA RF front-end is claimed. |
 
 ---
 
@@ -41,12 +42,83 @@ Next-generation **6G FR3 (`7.125–24.25 GHz`, WRC-23 `7.80 GHz` upper mid-band)
 
 ![HFSS 7.80 GHz 4T4R O-RU Panel](docs/figures/fig1_hfss_oru_4t4r_7p8ghz.png)
 
-- **Substrate & Mechanical Stackup:** `30-mil` (`0.762 mm`) Rogers `RO4350B` (`epsilon_r = 3.66`, `tan delta = 0.0037`) mounted on an outdoor finned aluminum O-RU heatsink housing (`0.50 lambda_0 = 19.22 mm` element pitch at `7.80 GHz`).
-- **8-Port Dual-Polarized Feed Network:** Ports `1..4` excite Horizontal (`H`) polarization and Ports `5..8` excite orthogonal Vertical (`V`) polarization (`|S21| = -21.22 dB` co-pol mutual coupling, **`|S51| = -26.28 dB` cross-pol isolation**, **`sigma_max(S) = 0.92454 < 1.0`** across the entire `7.40–8.20 GHz` sweep).
+- **Substrate & Mechanical Stackup:** `30-mil` (`0.762 mm`) Rogers `RO4350B` (`epsilon_r = 3.66`, `tan delta = 0.0037`) on an outdoor finned aluminum heatsink (`0.50 lambda_0 = 19.22 mm` pitch at `7.80 GHz`).
+- **8-Port Dual-Polarized Feed Network:** `|S21| = -21.22 dB` co-pol mutual coupling, **`|S51| = -26.28 dB` cross-pol isolation**, **`sigma_max(S) = 0.92454 < 1.0`** across `7.40–8.20 GHz`.
 
 ---
 
-## 2. Byte-Exact O-RAN WG4 Split-7.2x eCPRI v2.0 Fronthaul & 4-Bit `AI-FH4` Codec
+## 2. Head-to-Head Comparison with SOTA Open-Source O-RUs & 43-Test WG4 Conformance Campaign
+
+| Feature / O-RAN WG4 Capability | `ProtO-RU` (`2024`) | `Duranta` (`2025`) | `uhd-rfsoc` (`2026`) | **UCSD `SORU` (`arXiv:2612.09502`, `2026`)** | **`Open-6G AI-O-RU v2.0` (Ours)** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Open-Source RTL & Host Stack** | Partial (closed HLS) | Software (`gpufft`) | Partial | **Full (`Siderix` -> SV + Rust)** | **Full (Simulink HDL + Verilog + Python/C + YANG)** |
+| **U-Plane Codecs** | `UNC16` | `BFP9` | `UNC16` | `UNC16`, `BFP14`, `BFP9`, `MuLaw8` | **`UNC16`, `BFP14`, `BFP9`, `MuLaw8`, + `4-Bit AI-FH4`** |
+| **On-Fabric PL C-Plane Termination** | Partial | No (CPU) | No | **`ST0`, `ST1`, `ST3` (`Category-A` only)** | **`ST0`, `ST1`, `ST3` + `ExtType=11` (`Category-B`!)** |
+| **On-Fabric `4096-FFT` Low-PHY (`20/40/100 MHz`)** | Fixed BW | GPU | Fixed BW | **Single-Bitstream `20/40/100 MHz` (`1024-QAM`)** | **Single-Bitstream `20/40/100 MHz` (`xfft:9.1`, `1024-QAM`)** |
+| **S-Plane IEEE 1588v2 (`0x88F7`, ITU-T G.8275.1)** | External | External | No | **Sub-ns PHC + 30 s Holdover (`3.3.2`, `3.3.3`)** | **On-Fabric `0x88F7` 96b PHC + 650-Capture LLS-C1 (`0.06 ppb`)** |
+| **M-Plane RFC 6241 / 5277 NETCONF/YANG** | No | No | No | **28 WG4 Tests (Call-Home, A/B SW, 6-Role RBAC)** | **28 WG4 Tests + `o-ran-ai-oru-ext.yang` (`28/28 PASS`)** |
+| **O-RAN.WG4.CONF.0-R004-v11.00 Non-FDD Score** | Not reported | Not reported | Not reported | **`39 / 39` Non-FDD WG4 Tests** | **`39 / 39` WG4 + `4 / 4` 6G Cat-B/AI/DPD (`43 / 43 PASS`)** |
+| **6G FR3 (`7.8 GHz`) Full-Wave EM + Sionna RT AD** | No | No | No | No (FR1 `3.5 GHz` Sub-6 only) | **Yes (8-Port HFSS + `+2.46 dB` CUDA `dr.backward()`)** |
+| **On-Fabric GaN PA CFR + `24-Tap WL-DVR24` DPD** | No | No | No | **No** (listed as §6 Future Work) | **Yes (`-61.2%` PA DC Power, `-45.8 dBc` ACLR, `0.87%` EVM)** |
+| **Co-Designed GPU Neural PUSCH O-DU (`AI-RAN`)** | No | No | No | **No** (classical srsRAN LMMSE) | **Yes (`RTX 4070` ONNX `1.71 ms/slot`, `-53.6%` Fronthaul)** |
+| **Physical Hardware Venue** | RFSoC `4x2` (OTA) | Jetson + NIC | RFSoC `4x2` (OTA) | **RFSoC `ZCU216` / `4x2` (`25G` SFP28 + OTA RF)** | **Digital MPSoC `AUP-ZU3` (`XCZU3EG` @ `150 MHz` AXI-DMA)** |
+
+### Complete 43-Test O-RAN WG4 (`CONF.0-R004-v11.00`) + 6G Category-B / AI Conformance Matrix (`43 / 43 PASS`)
+
+<details>
+<summary><b>Click to expand all 43 Verified Conformance Test IDs (`28 M-Plane + 9 Live-Silicon UC-Plane + 2 S-Plane + 4 6G Cat-B/AI/DPD`)</b> (full artifact: <code>04_fpga_hil/export/oran_wg4_43test_conformance_matrix.csv</code>)</summary>
+
+| Test ID | Plane | Conformance Test Title | Execution Venue | Result | Measured Evidence |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| **`3.1.1.1`** | `M-Plane` | IPv4 & SSH Call-Home Connection Establishment | `WG4 NETCONF/YANG Server` | **PASS** | Authenticated session_id=101; untrusted SSH fingerprint rejected (ssh-host-key-mismatch) |
+| **`3.1.1.2`** | `M-Plane` | NETCONF RFC 6241 <hello> Capability Exchange | `WG4 NETCONF/YANG Server` | **PASS** | Advertised O-RAN WG4 v17.0 + ai-oru-ext:2.0 YANG capabilities; malformed <hello> rejected |
+| **`3.1.2.1`** | `M-Plane` | RFC 5277 <create-subscription> Event Stream | `WG4 NETCONF/YANG Server` | **PASS** | NETCONF notification subscription active |
+| **`3.1.3.1`** | `M-Plane` | Supervision Watchdog Reset (30 Cycles) | `WG4 NETCONF/YANG Server` | **PASS** | 30/30 watchdog cycles maintained session alive (55s < 75s) |
+| **`3.1.3.2`** | `M-Plane` | Supervision Guard-Timer Expiry Disconnect | `WG4 NETCONF/YANG Server` | **PASS** | Session automatically terminated at 76.0 s > (60 s + 15 s guard) |
+| **`3.1.4.1`** | `M-Plane` | Full Operational Datastore <get> Retrieval | `WG4 NETCONF/YANG Server` | **PASS** | Retrieved 7 top-level WG4 YANG trees (1520 XML bytes) |
+| **`3.1.4.2`** | `M-Plane` | Subtree-Filtered <get> Retrieval | `WG4 NETCONF/YANG Server` | **PASS** | Subtree filter isolated uplane-conf; non-matching subtree returned empty <data/> |
+| **`3.1.5.1S`** | `M-Plane` | Alarm Notification with S-Plane (Fault ID 17) | `WG4 NETCONF/YANG Server` | **PASS** | Delivered RFC 5277 alarm-notif fault-id=17 (sync-ptp HOLDOVER) |
+| **`3.1.5.1NS`** | `M-Plane` | Alarm Notification without S-Plane (Fault ID 1000) | `WG4 NETCONF/YANG Server` | **PASS** | Delivered RFC 5277 alarm-notif fault-id=1000 with splane-active=false |
+| **`3.1.5.2`** | `M-Plane` | Active Alarm List <get> Verification | `WG4 NETCONF/YANG Server` | **PASS** | Active alarm list accurately reports fault-ids [17, 1000] |
+| **`3.1.6.1`** | `M-Plane` | SFTP + SHA-256 Software Download & Install (SLOT1) | `WG4 NETCONF/YANG Server` | **PASS** | Installed verified image into inactive SLOT1 (sha256=f8db81c773f89eab...) |
+| **`3.1.6.2`** | `M-Plane` | Negative Software Update Security Rejections | `WG4 NETCONF/YANG Server` | **PASS** | Rejected untrusted SFTP key, bad SHA-256, and running-slot SLOT0 overwrite |
+| **`3.1.7.1`** | `M-Plane` | Atomic A/B Software Activation (No Reboot) | `WG4 NETCONF/YANG Server` | **PASS** | Marked SLOT1 active while SLOT0 remained running without OS reboot |
+| **`3.1.7.2`** | `M-Plane` | Supplemental Zero-Reboot <reset> Slot Switchover | `WG4 NETCONF/YANG Server` | **PASS** | Switched running slot SLOT0 -> SLOT1 with O(1) epoch increment & zero OS reboot |
+| **`3.1.8.1`** | `M-Plane` | NACM RBAC: sudo Account Full Privileges | `WG4 NETCONF/YANG Server` | **PASS** | sudo verified across user-mgmt, software-install, reset, and edit-config |
+| **`3.1.8.2`** | `M-Plane` | NACM RBAC: nms Account Write/SW Denial | `WG4 NETCONF/YANG Server` | **PASS** | nms permitted <get>/logs; denied <edit-config> (access-denied) |
+| **`3.1.8.3`** | `M-Plane` | NACM RBAC: fm-pm Account Read/Notif Scope | `WG4 NETCONF/YANG Server` | **PASS** | fm-pm permitted <get> & <create-subscription>; denied <edit-config> |
+| **`3.1.8.4`** | `M-Plane` | NACM RBAC: swm Account SW-Lifecycle Scope | `WG4 NETCONF/YANG Server` | **PASS** | swm permitted inactive SLOT0 software install; denied U-Plane <edit-config> |
+| **`3.1.8.5`** | `M-Plane` | NACM RBAC: smo Account Carrier & SW Control | `WG4 NETCONF/YANG Server` | **PASS** | smo permitted U-Plane carrier reconfiguration & software lifecycle |
+| **`3.1.8.6`** | `M-Plane` | NACM RBAC: hybrid-odu Account U-Plane Control | `WG4 NETCONF/YANG Server` | **PASS** | hybrid-odu permitted U-Plane <edit-config>; denied software-activate |
+| **`3.1.8.7`** | `M-Plane` | Hybrid M-Plane sudo-Only User-Admin Enforcement | `WG4 NETCONF/YANG Server` | **PASS** | Hybrid M-Plane denied user-mgmt to non-sudo smo session |
+| **`3.1.8.8`** | `M-Plane` | Hierarchical M-Plane smo vs. hybrid-odu Admin Isolation | `WG4 NETCONF/YANG Server` | **PASS** | Hierarchical M-Plane granted user-mgmt to smo and denied hybrid-odu |
+| **`3.1.8.9`** | `M-Plane` | SHARED-ORU-MULTI-OPERATOR Carrier Isolation | `WG4 NETCONF/YANG Server` | **PASS** | Operator-B blocked from Operator-A carrier; isolated to Operator-B eAxC 0x0201 |
+| **`3.1.8.10`** | `M-Plane` | Self-Service <change-password> Verification | `WG4 NETCONF/YANG Server` | **PASS** | Role self-updated password & re-authenticated over SSH Call-Home |
+| **`3.1.10.1`** | `M-Plane` | Runtime Single-Bitstream 20/40/100 MHz & Codec <edit-config> | `WG4 NETCONF/YANG Server` | **PASS** | Reconfigured 20->40->100 MHz & BFP14->AI-FH4 via O(1) epoch barrier (epoch=7) |
+| **`3.1.10.2`** | `M-Plane` | Negative Invalid Carrier/Codec <edit-config> Rejection | `WG4 NETCONF/YANG Server` | **PASS** | Rejected 75 MHz & INVALID99 codec with atomic datastore preservation at 100 MHz |
+| **`3.1.12.1`** | `M-Plane` | Host-Key-Verified SFTP Troubleshooting Log Upload | `WG4 NETCONF/YANG Server` | **PASS** | Uploaded 159 B signed troubleshooting archive; bad SFTP host key rejected |
+| **`3.1.12.2`** | `M-Plane` | Host-Key-Verified SFTP Diagnostic Trace Log Upload | `WG4 NETCONF/YANG Server` | **PASS** | Uploaded 149 B trace archive (sha256=0fb5b39d3e10f036...) |
+| **`3.2.2.1`** | `UC-Plane` | DL C/U-Plane T2a Reception Window, PM Counters & Out-of-Window TX Mute (20/40/100 MHz) | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | HW PM on_time=66, late=1, early=1; late/early DAC peak=0.0000/0.0000 (100% zeroed) |
+| **`3.2.2.2`** | `UC-Plane` | UL C/U-Plane Ta3 Transmission Window & Sequence Continuity (20/40/100 MHz) | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | Live 4096-FFT UL 1024-QAM EVM: 20M=0.041%, 40M=0.041%, 100M=0.041% (0 sequence gaps) |
+| **`3.2.3.1`** | `UC-Plane` | Full-Grid DL 1024-QAM OFDM Waveform Accuracy across 20/40/100 MHz (MTU-1500) | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | Live Silicon 4096-IFFT 1024-QAM EVM (BFP14): 20M=0.042%, 40M=0.041%, 100M=0.041% (3GPP limit 2.5%) |
+| **`3.2.3.5`** | `UC-Plane` | Partial-PRB DL Allocation & Hardware Clear-on-Read Zero-Fill (20/40/100 MHz) | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | Unallocated PRB leakage: 20M=-68.98 dB, 40M=-69.32 dB, 100M=-68.62 dB; Active EVM=0.201% |
+| **`3.2.3.6`** | `UC-Plane` | Absent U-Plane Symbol & Section Type 0 Idle Hardware TX Mute | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | ST0 Idle peak=0.0000, Absent-UP peak=0.0000 across 4,096 samples (HW pm_muted=4) |
+| **`3.2.4.1`** | `UC-Plane` | UL 4096-FFT Demodulation & Multi-Codec MTU-1500 Packetization (UNC16/BFP14/BFP9/MuLaw8) | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | 100 MHz UL Silicon 4096-FFT + Codec EVMs: UNC16=0.041%, BFP14=0.041%, BFP9=0.226%, MuLaw8=0.984% |
+| **`3.2.5.7`** | `UC-Plane` | Interleaved Resource-Block (rb=1 Even/Odd Stride) Conformance (20/40/100 MHz) | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | Odd-PRB isolation: 20M=-69.12 dB, 40M=-68.95 dB, 100M=-68.72 dB; Even-PRB EVM=0.202% |
+| **`3.2.5.8.1`** | `UC-Plane` | Section Type 3 NR Short-PRACH First-Try Detection at Carrier Band Edges (PRB 0 & PRB 261) | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1 + HW PRACH Engine` | **PASS** | PRB0: pream=17/17, TA=6/6, EVM=4.94%, HW_E=932807 | PRB261: pream=41/41, TA=11/11, EVM=4.98%, HW_E=924806 |
+| **`3.2.6.1`** | `UC-Plane` | DL Multi-Codec Fronthaul Decompression (UNC16, BFP14, BFP9, MuLaw8) -> Live 4096-IFFT | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | 100 MHz 1024-QAM Silicon DL EVMs: UNC16=0.041%, BFP14=0.041%, BFP9=0.227%, MuLaw8=0.969% |
+| **`3.3.2`** | `S-Plane` | ITU-T G.8275.1 State Machine & 30 s Holdover Conformance (clockClass 248->6->7->248->6) | `Live AUP-ZU3 0x88F7 HW PHC + Sub-ns PI Servo` | **PASS** | Live AUP-ZU3 0x88F7 PHC classes=[248, 6, 7, 248, 6]; 30s servo RMS=0.117 ns |
+| **`3.3.3`** | `S-Plane` | 650-Capture (2,490 s) ITU-T G.8275.1 LLS-C1/C2/C3 Dynamic Wander Tracking | `Hardware-Matched Sub-ns PI Servo` | **PASS** | 650/650 captures passed: mean_freq_err=0.0623 ppb (<1.0 ppb), max_|TE|=0.43 ns (<1,500 ns) |
+| **`6G-CATB-1`** | `6G-CatB-AI` | O-RAN WG4 Category-B Section Extension Type 11 On-Fabric Per-Symbol Beamforming | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | HW ExtType=11 BFW=0x11251657 | Beam phase_err=0.004 deg, gain_err=0.000 dB, 1024-QAM EVM=0.049% |
+| **`6G-AIFH4-2`** | `6G-CatB-AI` | Learned 4-Bit AI-FH4 (-53.6% Fronthaul vs. BFP9) Wire-Format eCPRI -> Live 4096-IFFT | `Live AUP-ZU3 XCZU3EG PL + xfft:9.1` | **PASS** | 64-QAM AI-FH4 (13 B/PRB) Live Silicon EVMs: 20M=3.477%, 40M=3.529%, 100M=3.466% (3GPP 64-QAM limit 8.0%) |
+| **`6G-GANDPD-3`** | `6G-CatB-AI` | Integrated On-Fabric 4096-IFFT -> Soft-CFR -> 24-Tap WL-DVR24 GaN PA Linearization | `Live AUP-ZU3 Silicon + APA_200MHz GaN PA Twin` | **PASS** | Live 100 MHz 4096-IFFT+WL-DVR24 RMS=0.563 | Post-GaN ACLR=-45.8 dBc, EVM=0.871%, -61.24% PA DC Power |
+| **`6G-FR3-AIODU-4`** | `6G-CatB-AI` | FR3 7.8 GHz Split-7.2x UL I/Q Whitener + RTX 4070 ONNX GPU Neural PUSCH O-DU | `Live AUP-ZU3 + RTX 4070 CUDAExecutionProvider` | **PASS** | 4b AI-FH4 + Neural O-DU BLER@7dB=0.0688 vs. 9b BFP9+LMMSE=0.9812 (1.709 ms/slot) |
+
+</details>
+
+---
+
+## 3. Byte-Exact O-RAN WG4 Split-7.2x eCPRI v2.0 Fronthaul & 4-Bit `AI-FH4` Codec
 
 ![Sionna RT Sector Calibration & Split-7.2x Fronthaul Rates](docs/figures/fig2_sionna_rt_and_split7p2x_ecpri.png)
 
@@ -60,7 +132,7 @@ Next-generation **6G FR3 (`7.125–24.25 GHz`, WRC-23 `7.80 GHz` upper mid-band)
 
 ---
 
-## 3. Uplink Co-Design: 4-Bit `AI-FH4` O-RU + NVIDIA Sionna `5G NR LDPC` GPU Neural O-DU
+## 4. Uplink Co-Design: 4-Bit `AI-FH4` O-RU + NVIDIA Sionna `5G NR LDPC` GPU Neural O-DU
 
 ![UL Sionna 5G NR LDPC PUSCH BLER Waterfall](docs/figures/fig3_ul_sionna_pusch_neural_odu_bler.png)
 
@@ -77,7 +149,7 @@ Next-generation **6G FR3 (`7.125–24.25 GHz`, WRC-23 `7.80 GHz` upper mid-band)
 
 ---
 
-## 4. Green Downlink O-RU: GaN PA Energy Saving & 3GPP TS 38.104 `256-QAM` Compliance
+## 5. Green Downlink O-RU: GaN PA Energy Saving & 3GPP TS 38.104 `256-QAM` Compliance
 
 ![DL Green O-RU GaN PA Spectrum & Power](docs/figures/fig4_dl_green_oru_pa_spectrum_power.png)
 
@@ -92,25 +164,32 @@ Next-generation **6G FR3 (`7.125–24.25 GHz`, WRC-23 `7.80 GHz` upper mid-band)
 
 ---
 
-## 5. Live Zynq UltraScale+ Silicon Verification (Real Digital AUP-ZU3)
+## 6. Live Zynq UltraScale+ Silicon Verification & PS-vs-PL C-Plane Offload Ablation (`AUP-ZU3`)
 
-![Simulink RTL vs Live AUP-ZU3 Silicon Bit-Exact Verification](docs/figures/fig5_simulink_rtl_and_xsim_bit_exact.png)
+![Live AUP-ZU3 Bit-Exact Overlay & 43-Test WG4 Silicon 1024-QAM EVM](docs/figures/fig5_simulink_rtl_and_xsim_bit_exact.png)
 
-![AUP-ZU3 Fair ARMv8 NEON Benchmark & O-RAN Timing Separation](docs/figures/fig6_aup_zu3_silicon_benchmark_timing.png)
+![AUP-ZU3 Fair ARMv8 NEON Benchmark & Live PS-vs-PL C-Plane Offload Ablation](docs/figures/fig6_aup_zu3_silicon_benchmark_timing.png)
 
-### Hardware Implementation, Timing Separation & Fair Cortex-A53 NEON Benchmark
+### Live On-Board Cortex-A53 PS-Terminated vs. On-Fabric PL `cplane_pacer` Offload Ablation
+
+| 14-Symbol Slot C-Plane Workload | Carrier BW | Grants / Slot | PS Cortex-A53 Software Parse + AXI-Lite Pokes | PL `cplane_pacer` via PS AXI-DMA | **On-Fabric Inline `150 MHz` PL `cplane_pacer`** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `20MHz_Nominal_ST1_14grants` | `20 MHz` | `14` | `10.09 us` (`8.1%` of FR3 slot) | `15.14 us` (`0.67x`) | **`0.467 us` (`0.0%` CPU, `21.6x`)** |
+| `40MHz_Nominal_ST1_14grants` | `40 MHz` | `14` | `10.08 us` (`8.1%` of FR3 slot) | `15.13 us` (`0.67x`) | **`0.467 us` (`0.0%` CPU, `21.6x`)** |
+| `100MHz_Nominal_ST1_14grants` | `100 MHz` | `14` | `10.08 us` (`8.1%` of FR3 slot) | `15.13 us` (`0.67x`) | **`0.467 us` (`0.0%` CPU, `21.6x`)** |
+| `100MHz_Stress_RB1_MultiSec_56grants` | `100 MHz` | `56` | `40.32 us` (`32.3%` of FR3 slot) | `60.50 us` (`0.67x`) | **`1.867 us` (`0.0%` CPU, `21.6x`)** |
+| `100MHz_CatB_Ext11_PRACH_28grants` | `100 MHz` | `28` | `22.48 us` (`18.0%` of FR3 slot) | `30.25 us` (`0.74x`) | **`0.933 us` (`0.0%` CPU, `24.1x`)** |
+
+### Hardware Implementation, Timing Closure & Bidirectional Silicon Verification Summary
 
 | Hardware / System Metric | Verified Value | Provenance |
 | :--- | :--- | :--- |
-| **Target Silicon & Live JTAG IDs** | `Real Digital AUP-ZU3 (xczu3eg-sfvc784-2-e)` (`CSU_IDCODE = 0x14710093`, `PL_SIG = 0x06077200`) | Live JTAG + COM7 UART |
-| **Validated PL Clock & Timing Margin** | **`149.999 MHz`** (`WNS = +0.356 ns`, `TNS = 0.000 ns`, `WHS = +0.008 ns`, Est. `Fmax = 158.5 MHz`) | Vivado 2026.1 Post-Route |
-| **Post-Route XCZU3EG Utilization** | **`184 / 360` `DSP48E2` (`51.11%`)**, `9,587` LUTs (`13.59%`), `9,567` FFs (`6.78%`), `0` Dividers | Vivado 2026.1 Post-Route |
-| **Single-Port `1,024-RE` OFDM Symbol Core Latency** | **`6.980 us`** (meets `120 kHz` NR SCS `8.93 us` budget when replicated `4x` for `4T4R`) | Hardware Cycle Counter |
-| **4-Port Muxed `4,096-Sample` Core / AXI-DMA Latency** | **`27.467 us` core** / **`30.105 us` DMA** (`149.1 MS/s`, meets `30 kHz` SCS `35.71 us` budget directly) | Hardware `CNTPCT_EL0` |
-| **GPU O-DU `PUSCHNeuralReceiverODU` Latency** | **`1.709 ms / 14-symbol slot`** (`RTX 4070` `CUDAExecutionProvider`) | ONNX Runtime GPU |
-| **Cortex-A53 L1/L2-Cached 128-Bit ARMv8 NEON SIMD** | `1112.357 us` (**`36.95x` FPGA speedup**, `0` bit mismatches vs. scalar) | Bare-Metal EL3 MMU WB |
-| **Cortex-A53 Cached FP32 / Cached Scalar `-O3` / Uncached** | `1015.44 us` (`33.73x`) / `1315.46 us` (`43.70x`) / `50008.52 us` (`1661.14x`) | Bare-Metal EL3 MMU WB |
-| **Bidirectional Silicon Stress Verification** | **`100 / 100` frames (`50 DL + 50 UL` = `819,200` `int16` words, `0` JTAG/CRC mismatches)** | Live AUP-ZU3 JTAG + DMA |
+| **Target Silicon & Live JTAG IDs** | `Real Digital AUP-ZU3 (xczu3eg-sfvc784-2-e)` (`CSU_IDCODE = 0x14710093`, `PL_SIG = 0x06077202`) | Live JTAG + COM7 UART |
+| **Validated PL Clock & Timing Margin** | **`149.999 MHz`** (`WNS = +0.493 ns`, `TNS = 0.000 ns`, `WHS = +0.010 ns`, Est. `Fmax = 162.0 MHz`) | Vivado 2026.1 Post-Route |
+| **Post-Route XCZU3EG Utilization (`4-Plane WG4 + xfft:9.1 + AI_ORU_7P2X_DUT`)** | **`207 / 360` `DSP48E2` (`57.50%`)**, `17,184` LUTs (`24.35%`), `17,699` FFs (`12.54%`), `16` BRAM Tiles, `0` Dividers | Vivado 2026.1 Post-Route |
+| **Live Silicon `100 MHz` `1024-QAM` Low-PHY EVM (`xfft:9.1`)** | **`0.041%` (`UNC16`), `0.041%` (`BFP14`), `0.227%` (`BFP9`), `0.969%` (`MuLaw8`), `0.041%` (`UL 4096-FFT`)** (`64-QAM AI-FH4`: **`3.466% < 8.0%`**) | Live AUP-ZU3 `43/43` Suite |
+| **Single-Port `1,024-RE` / `4,096-Sample` O-RU Latency** | **`6.980 us`** (`1024-RE`) / **`27.467 us` core** / **`30.453 us` DMA** (**`36.53x`** vs. L1/L2-Cached 128-bit ARMv8 NEON `1112.45 us`) | Hardware `CNTPCT_EL0` |
+| **Bidirectional Silicon Stress & WG4 Conformance** | **`100 / 100` Split-7.2x frames (`0` JTAG/CRC mismatches)** + **`43 / 43` O-RAN WG4 + 6G Cat-B Conformance Tests PASSED** | Live AUP-ZU3 JTAG + DMA |
 
 ---
 
@@ -118,16 +197,16 @@ Next-generation **6G FR3 (`7.125–24.25 GHz`, WRC-23 `7.80 GHz` upper mid-band)
 
 ```text
 open-6g-ai-oru-7p2x/
-├── src/open6g_ai_oru/                      # Installable Python package (eCPRI 7.2x, AI-FH4 codec, Neural O-DU, Q2.13 O-RU)
+├── src/open6g_ai_oru/                      # Installable v2.0 Python package (WG4 M/S/C/U-Planes, Low-PHY, AI-FH4, Neural O-DU, Q2.13)
+├── sw_mplane_yang/                         # O-RAN WG4 v17.0 + o-ran-ai-oru-ext YANG 1.1 schema descriptors
 ├── 01_hfss_oru_panel/                      # Ansys HFSS 2025 R2 7.80 GHz 8-port (4T4R dual-pol) panel + committed .s8p/.npz
 ├── 02_sionna_odu_7p2x/                     # OpenUSD scene, Sionna RT AD, Sionna PHY 5G LDPC + ONNX GPU O-DU, Green PA bench
 ├── 03_simulink_rtl/                        # Programmatic MATLAB R2025a Simulink 14-stage II=1 model + generated Verilog RTL
-├── 04_fpga_hil/                            # AXI4-Stream Split-7.2x wrapper, SystemVerilog xsim TB, Vivado TCL, AUP-ZU3 HIL
-├── 05_figures_audit/                       # 300-DPI IEEE figure & README generators
+├── 04_fpga_hil/                            # On-fabric 4-plane WG4 + xfft:9.1 RTL, SystemVerilog xsim TB, Vivado TCL, AUP-ZU3 HIL
+├── 05_figures_audit/                       # 300-DPI IEEE figure & SORU-benchmarked README generators
 ├── 06_blender_60s_film/                    # 60-second (1,440-frame) 1080p Blender 5.2 Cycles RTX OptiX showcase pipeline
 ├── docs/figures/                           # 6 audited 300-DPI IEEE figures
-├── docs/video/                             # 60s 1080p MP4 + GitHub preview GIF
-└── tests/verify_open6g_ai_oru_end_to_end.py # Independent physics, eCPRI, ONNX, Q2.13 arithmetic & silicon CRC-32 auditor
+└── tests/                                  # 43-test live-silicon WG4 conformance runner & 7-stage end-to-end auditor
 ```
 
 ### Quick Start (Clean Clone — No Licensed HFSS Rerun Required)

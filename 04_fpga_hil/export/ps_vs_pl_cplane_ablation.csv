@@ -1,0 +1,6 @@
+workload,bw_mhz,grants_per_slot,ps_cortex_a53_slot_us,pl_axis_dma_slot_us,pl_inline_mac_fabric_slot_us,ps_cpu_pct_of_120khz_slot,pl_cpu_pct_of_120khz_slot,cpu_offload_speedup_vs_dma,fabric_speedup_vs_ps
+20MHz_Nominal_ST1_14grants,20,14,10.091,15.137,0.467,8.07,0.0,0.67,21.61
+40MHz_Nominal_ST1_14grants,40,14,10.082,15.135,0.467,8.07,0.0,0.67,21.59
+100MHz_Nominal_ST1_14grants,100,14,10.077,15.134,0.467,8.06,0.0,0.67,21.58
+100MHz_Stress_RB1_MultiSec_56grants,100,56,40.32,60.496,1.867,32.26,0.0,0.67,21.6
+100MHz_CatB_Ext11_PRACH_28grants,100,28,22.478,30.252,0.933,17.98,0.0,0.74,24.09

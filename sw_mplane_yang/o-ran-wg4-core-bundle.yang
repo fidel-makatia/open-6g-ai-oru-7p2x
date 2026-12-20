@@ -1,0 +1,71 @@
+module o-ran-wg4-core-bundle {
+  yang-version 1.1;
+  namespace "urn:o-ran:wg4-core:17.0";
+  prefix "oran-wg4";
+
+  organization "O-RAN Alliance WG4 M-Plane Compatible Schema Subset (BSD/Apache Clean-Room)";
+  description
+    "Clean-room YANG 1.1 schema descriptors covering o-ran-uplane-conf, o-ran-sync,
+     o-ran-delay-management, o-ran-performance-management, o-ran-fm,
+     o-ran-software-management, o-ran-supervision, o-ran-usermgmt,
+     o-ran-operations, o-ran-troubleshooting, and o-ran-trace for automated
+     O-RAN.WG4.CONF.0-R004-v11.00 M-Plane conformance verification.";
+
+  revision "2026-12-20" {
+    description "v2.0.0 — Complete 28-ID WG4 M-Plane Conformance Schema.";
+  }
+
+  container uplane-conf {
+    list tx-array-carriers {
+      key "name";
+      leaf name { type string; }
+      leaf absolute-frequency-center { type uint32; }
+      leaf center-of-channel-bandwidth { type uint64; }
+      leaf channel-bandwidth { type uint64; }
+      leaf active { type enumeration { enum INACTIVE; enum SLEEP; enum ACTIVE; } }
+      leaf scs { type enumeration { enum KHZ_15; enum KHZ_30; enum KHZ_60; enum KHZ_120; } }
+      leaf gain { type decimal64 { fraction-digits 4; } }
+    }
+    list rx-array-carriers {
+      key "name";
+      leaf name { type string; }
+      leaf channel-bandwidth { type uint64; }
+      leaf active { type enumeration { enum INACTIVE; enum SLEEP; enum ACTIVE; } }
+      leaf scs { type enumeration { enum KHZ_15; enum KHZ_30; enum KHZ_60; enum KHZ_120; } }
+    }
+    list low-level-tx-endpoints {
+      key "name";
+      leaf name { type string; }
+      leaf eaxc-id { type uint16; }
+      leaf compression-method { type string; }
+      leaf iq-bitwidth { type uint8; }
+    }
+    list low-level-rx-endpoints {
+      key "name";
+      leaf name { type string; }
+      leaf eaxc-id { type uint16; }
+      leaf compression-method { type string; }
+      leaf iq-bitwidth { type uint8; }
+    }
+  }
+
+  container sync {
+    container sync-status {
+      config false;
+      leaf sync-state { type enumeration { enum LOCKED; enum HOLDOVER; enum FREERUN; } }
+      leaf ptp-clock-class { type uint8; }
+      leaf ptp-offset-ns { type decimal64 { fraction-digits 3; } }
+    }
+  }
+
+  container delay-management {
+    leaf t2a-min-up-ns { type uint32; default 70000; }
+    leaf t2a-max-up-ns { type uint32; default 390000; }
+    leaf t2a-min-cp-dl-ns { type uint32; default 200000; }
+    leaf t2a-max-cp-dl-ns { type uint32; default 556000; }
+    leaf t2a-min-cp-ul-ns { type uint32; default 180000; }
+    leaf t2a-max-cp-ul-ns { type uint32; default 522000; }
+    leaf ta3-min-ns { type uint32; default 40000; }
+    leaf ta3-max-ns { type uint32; default 450000; }
+  }
+}

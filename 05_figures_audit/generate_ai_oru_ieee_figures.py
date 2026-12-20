@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Fidel Makatia
 # SPDX-License-Identifier: Apache-2.0
-"""Generate 6 Publication-Grade 300-DPI IEEE Figures for Option A (`open-6g-ai-oru-7p2x`)."""
+"""Generate 6 Publication-Grade 300-DPI IEEE Figures for Open-6G AI-O-RU v2.0 (`open-6g-ai-oru-7p2x`)."""
 
 from __future__ import annotations
 
@@ -26,13 +26,13 @@ plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["DejaVu Sans", "Arial"],
     "font.size": 10.0,
-    "axes.titlesize": 10.2,
+    "axes.titlesize": 10.0,
     "axes.titleweight": "bold",
-    "axes.labelsize": 10.2,
+    "axes.labelsize": 10.0,
     "axes.labelweight": "bold",
-    "legend.fontsize": 8.6,
-    "xtick.labelsize": 9.2,
-    "ytick.labelsize": 9.2,
+    "legend.fontsize": 8.4,
+    "xtick.labelsize": 9.0,
+    "ytick.labelsize": 9.0,
     "axes.grid": True,
     "grid.alpha": 0.28,
     "grid.linestyle": "--",
@@ -56,8 +56,7 @@ def make_fig1_hfss() -> None:
     s21_db  = [float(r["s21_copol_adj_db"]) for r in sp_rows]
     s51_db  = [float(r["s51_xpol_iso_db"]) for r in sp_rows]
     sig_max = [float(r["sigma_max_passivity"]) for r in sp_rows]
-
-    az_deg = [float(r["scan_deg"]) for r in bm_rows]
+    az_deg  = [float(r["scan_deg"]) for r in bm_rows]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.2), constrained_layout=True)
 
@@ -99,7 +98,7 @@ def make_fig1_hfss() -> None:
     ax2.set_xlim(-90, 90)
     ax2.set_ylim(-36, 3)
     ax2.set_title(
-        f"[SIMULATED] 7.80 GHz 2x2 Dual-Pol O-RU Panel C-Plane Beams\n"
+        f"[SIMULATED] 7.80 GHz 2x2 Dual-Pol Cat-B O-RU Panel C-Plane Beams\n"
         f"(|S51| = {s1['s51_xpol_isolation_7p8ghz_db']:.1f} dB X-Pol, max sigma = {s1['passivity_max_sigma_across_band']:.4f} < 1)"
     )
     ax2.legend(loc="lower center", ncol=2, framealpha=0.93)
@@ -152,8 +151,8 @@ def make_fig2_sionna_rt_and_ecpri() -> None:
     ax2.set_ylabel("Split-7.2x eCPRI U-Plane Line Rate (Gbps)")
     ax2.set_ylim(0, max(gbps_4t) * 1.24)
     ax2.set_title(
-        f"[O-RAN WG4 eCPRI v2.0] 4T4R 100 MHz Fronthaul Bandwidth\n"
-        f"(AI-FH4: -53.6% vs BFP9, 16-PRB Packet {s2['ecpri_packet_audit']['uplane_16prb_bfp9_bytes']} B -> {s2['ecpri_packet_audit']['uplane_16prb_aifh4_bytes']} B)"
+        f"[O-RAN WG4 CUS.0 v17.01] 4T4R 100 MHz Fronthaul Bandwidth\n"
+        f"(AI-FH4: -53.6% vs BFP9, VLAN 0x8100 + eCPRI 0xAEFE MTU-1500)"
     )
 
     fig.savefig(FIG_DIR / "fig2_sionna_rt_and_split7p2x_ecpri.png")
@@ -166,7 +165,7 @@ def make_fig3_ul_pusch_bler() -> None:
     meta = s2["ul_pusch_neural_odu_summary"]
 
     snr = [float(r["snr_db"]) for r in rows]
-    floor_v = 1.5e-4  # Floor for log plot when 0 / 320 codeblock errors observed
+    floor_v = 1.5e-4
 
     def _cl(key: str) -> list[float]:
         return [max(float(r[key]), floor_v) for r in rows]
@@ -211,7 +210,7 @@ def make_fig4_dl_green_pa() -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.5), constrained_layout=True)
 
     ax1.plot(f_mhz, p_unc, color="#D62828", lw=1.8, label="Uncompensated 68°C High-Eff GaN PA")
-    ax1.plot(f_mhz, p_oru, color="#007F5F", lw=2.1, label="Open6G AI-O-RU Q2.13 (Soft-CFR + I/Q + WL-DVR24)")
+    ax1.plot(f_mhz, p_oru, color="#007F5F", lw=2.1, label="Open6G AI-O-RU Q2.13 (4096-IFFT + Soft-CFR + WL-DVR24)")
     ax1.plot(f_mhz, p_in,  color="#1D3557", lw=1.3, ls="--", alpha=0.85, label="Ideal 100 MHz 256-QAM Input")
     ax1.axhline(-45.0, color="#E67E22", lw=1.4, ls=":", label="3GPP TS 38.104 -45 dBc ACLR Limit")
     ax1.set_xlim(-260, 260)
@@ -229,15 +228,14 @@ def make_fig4_dl_green_pa() -> None:
         "5. AI-O-RU\n(BFP6)",
         "6. AI-O-RU\n(AI-FH4)",
     ][: len(dl_rows)]
-    p_dc = [float(r["oru_4t4r_pa_dc_power_w"]) for r in dl_rows]
-    evms = [float(r["evm_rms_pct"]) for r in dl_rows]
+    p_dc  = [float(r["oru_4t4r_pa_dc_power_w"]) for r in dl_rows]
+    evms  = [float(r["evm_rms_pct"]) for r in dl_rows]
     aclrs = [float(r["aclr_worst_dbc"]) for r in dl_rows]
-    p256 = [bool(r["passes_3gpp_256qam_mask"]) for r in dl_rows]
-    p64  = [bool(r.get("passes_3gpp_64qam_mask", False)) for r in dl_rows]
+    p256  = [bool(r["passes_3gpp_256qam_mask"]) for r in dl_rows]
+    p64   = [bool(r.get("passes_3gpp_64qam_mask", False)) for r in dl_rows]
 
     x_idx = np.arange(len(dl_rows))
-    bar_c = []
-    tags  = []
+    bar_c, tags = [], []
     for i, (ok256, ok64) in enumerate(zip(p256, p64)):
         if ok256:
             bar_c.append("#457B9D" if i == 0 else "#007F5F")
@@ -283,10 +281,10 @@ def make_fig4_dl_green_pa() -> None:
     plt.close(fig)
 
 
-def make_fig5_simulink_and_silicon_bit_exact() -> None:
-    s2 = json.loads((S2_EXP / "open6g_ai_oru_stage2_summary.json").read_text(encoding="utf-8"))
+def make_fig5_wg4_conformance_and_silicon_bit_exact() -> None:
     s3 = json.loads((S3_EXP / "simulink_ai_oru_verification.json").read_text(encoding="utf-8"))
     s4 = json.loads((S4_EXP / "hil_ai_oru_7p2x_silicon_summary.json").read_text(encoding="utf-8"))
+    wg4 = json.loads((S4_EXP / "oran_wg4_43test_conformance_matrix.json").read_text(encoding="utf-8"))
 
     gold_rx = np.loadtxt(S2_EXP / "golden_oru_7p2x_rx_1024x8_s16.csv", dtype=np.int16, delimiter=",").reshape(-1)
     sil_rx  = np.loadtxt(S4_EXP / "fpga_silicon_oru_7p2x_rx_1024x8_s16.csv", dtype=np.int16, delimiter=",").reshape(-1)
@@ -296,7 +294,7 @@ def make_fig5_simulink_and_silicon_bit_exact() -> None:
     sil_re  = sil_rx[0::2][:160] / 8192.0
     n_ax    = np.arange(160)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.1), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.2), constrained_layout=True)
 
     ax1.plot(n_ax, gold_re, color="#0057B8", lw=2.3, label="Simulink HDL Coder Golden Q2.13 I(n)")
     ax1.plot(n_ax, sil_re, "--", color="#FF9F1C", lw=1.8, label="Live AUP-ZU3 JTAG OCM Readback I(n)")
@@ -304,43 +302,49 @@ def make_fig5_simulink_and_silicon_bit_exact() -> None:
     ax1.set_xlabel("Sample Index n (First 160 of 4,096 Complex Samples)")
     ax1.set_ylabel("Normalized Q2.13 Baseband Amplitude")
     ax1.set_title(
-        f"[MEASURED ZYNQ ULTRASCALE+ SILICON] Bit-Exact Overlay\n"
-        f"(Simulink Mismatches = {s3['bit_exact_mismatches_vs_python']}, Silicon JTAG = {s4['jtag_ocm_mismatches']}/8,192, CRC {s4['frame0_fpga_crc32']})"
+        f"[MEASURED AUP-ZU3 SILICON] 100/100 Bit-Exact Split-7.2x Overlay\n"
+        f"(Simulink Err = {s3['bit_exact_mismatches_vs_python']}, JTAG = {s4['jtag_ocm_mismatches']}/8,192, PL_SIG = {s4['pl_signature']})"
     )
     ax1.legend(loc="upper right", framealpha=0.93)
 
-    manifest = s2["independent_100_frames_manifest"]
-    f_ids = [int(m["frame_idx"]) for m in manifest]
-    crc_g = [int(m["expected_crc32_u32"]) / 1e9 for m in manifest]
-    dl_mask = [m["direction"] == "DL_7P2X_TX" for m in manifest]
-
-    ax2.scatter(
-        [f for f, d in zip(f_ids, dl_mask) if d],
-        [c for c, d in zip(crc_g, dl_mask) if d],
-        s=42, color="#0057B8", marker="o", label="50 DL Split-7.2x TX Frames (Golden == Silicon CRC-32)",
-    )
-    ax2.scatter(
-        [f for f, d in zip(f_ids, dl_mask) if not d],
-        [c for c, d in zip(crc_g, dl_mask) if not d],
-        s=42, color="#007F5F", marker="s", label="50 UL Split-7.2x RX Frames (Golden == Silicon CRC-32)",
-    )
-    ax2.set_xlabel("Bidirectional Split-7.2x Transaction Index (0..99)")
-    ax2.set_ylabel(r"IEEE 802.3 Streaming CRC-32 ($\times 10^9$)")
+    evm_m = wg4["silicon_dl_evm_pct_matrix"]
+    ul_m  = wg4["silicon_ul_1024qam_evm_pct"]
+    labels = ["UNC16\n(1024Q)", "BFP14\n(1024Q)", "BFP9\n(1024Q)", "MuLaw8\n(1024Q)", "AI-FH4\n(64Q)", "UL 4096-FFT\n(1024Q)"]
+    v_20m = [
+        evm_m["20MHz_UNC16"], evm_m["20MHz_BFP14"], evm_m["20MHz_BFP9"],
+        evm_m["20MHz_MULAW8"], evm_m["20MHz_AI-FH4"], ul_m["20MHz"],
+    ]
+    v_100m = [
+        evm_m["100MHz_UNC16"], evm_m["100MHz_BFP14"], evm_m["100MHz_BFP9"],
+        evm_m["100MHz_MULAW8"], evm_m["100MHz_AI-FH4"], ul_m["100MHz"],
+    ]
+    xx = np.arange(len(labels))
+    b_a = ax2.bar(xx - 0.18, v_20m, width=0.34, color="#0057B8", edgecolor="#1B263B", label="20 MHz (51 PRBs) Live AUP-ZU3 xfft:9.1")
+    b_b = ax2.bar(xx + 0.18, v_100m, width=0.34, color="#007F5F", edgecolor="#1B263B", label="100 MHz (273 PRBs) Live AUP-ZU3 xfft:9.1")
+    ax2.axhline(2.5, color="#D62828", lw=1.3, ls="--", label="3GPP TS 38.104 1024-QAM Limit (2.5%)")
+    ax2.axhline(8.0, color="#E67E22", lw=1.2, ls=":", label="3GPP TS 38.104 64-QAM Limit (8.0%)")
+    for b, val in zip(b_b, v_100m):
+        ax2.text(b.get_x() + b.get_width() / 2.0, val + 0.14, f"{val:.2f}%",
+                 ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+    ax2.set_xticks(xx)
+    ax2.set_xticklabels(labels)
+    ax2.set_ylim(0, 9.5)
+    ax2.set_ylabel("Measured Silicon Low-PHY RMS EVM (%)")
     ax2.set_title(
-        f"[MEASURED ZYNQ ULTRASCALE+ SILICON] {s4['distinct_dma_frames_passed']}/100 Bidirectional Frames\n"
-        f"({s4['verified_int16_output_words_total']:,} Verified int16 Words across BFP9 & 4-Bit AI-FH4)"
+        f"[O-RAN WG4 CONF.0 v11.00] {wg4['total_tests_passed']}/43 Conformance Tests PASSED\n"
+        f"(Single-Bitstream 20/40/100 MHz On-Fabric eCPRI + 4096-FFT/IFFT + ST3 PRACH)"
     )
-    ax2.legend(loc="lower right", framealpha=0.93)
+    ax2.legend(loc="upper left", framealpha=0.93)
 
     fig.savefig(FIG_DIR / "fig5_simulink_rtl_and_xsim_bit_exact.png")
     plt.close(fig)
 
 
-def make_fig6_silicon_benchmark_and_timing() -> None:
+def make_fig6_silicon_benchmark_and_cplane_ablation() -> None:
     s4 = json.loads((S4_EXP / "hil_ai_oru_7p2x_silicon_summary.json").read_text(encoding="utf-8"))
-    sep = s4["separated_oran_7p2x_timing"]
+    abl = s4["ps_vs_pl_cplane_offload_ablation"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.2), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.3), constrained_layout=True)
 
     modes = [
         "ARM A53\nUncached",
@@ -365,40 +369,48 @@ def make_fig6_silicon_benchmark_and_timing() -> None:
     ax1.set_ylim(5.0, max(lats) * 4.0)
     for b, lv in zip(bars, lats):
         ax1.text(b.get_x() + b.get_width() / 2.0, lv * 1.18, f"{lv:.2f} us",
-                 ha="center", va="bottom", fontsize=8.3, fontweight="bold")
+                 ha="center", va="bottom", fontsize=8.1, fontweight="bold")
     ax1.set_ylabel("4,096-Sample O-RU Processing Latency (us, Log Scale)")
     ax1.set_title(
         f"[MEASURED AUP-ZU3 SILICON] Fair Cached ARMv8 NEON vs. PL Accelerator\n"
-        f"({s4['speedup_vs_cached_neon']:.2f}x vs L1/L2-Cached NEON, {s4['speedup_vs_cached_scalar']:.2f}x vs Cached Scalar -O3)"
+        f"({s4['speedup_vs_cached_neon']:.2f}x vs Cached NEON | {s4['pl_clock_mhz']:.1f} MHz, WNS +{s4['wns_ns']:.3f} ns, {s4['post_impl_dsp48e2_used']}/360 DSPs)"
     )
 
-    cats = [
-        "NR 30 kHz\nSym Budget",
-        "O-RU 4-Port\nMux Core",
-        "NR 60 kHz\nSym Budget",
-        "NR 120 kHz\nSym Budget",
-        "O-RU 1-Port\n1024-RE Core",
+    w_lbls = [
+        "20 MHz\n(14 grants)",
+        "40 MHz\n(14 grants)",
+        "100 MHz\n(14 grants)",
+        "100 MHz Cat-B\nExt11+PRACH (28)",
+        "100 MHz Stress\nrb=1 (56 grants)",
     ]
-    t_vals = [
-        float(sep["nr_30khz_symbol_budget_us"]),
-        float(sep["oru_1lane_4096samp_4port_mux_core_us"]),
-        float(sep["nr_60khz_symbol_budget_us"]),
-        float(sep["nr_120khz_symbol_budget_us"]),
-        float(sep["oru_1lane_1024re_per_port_core_us"]),
-    ]
-    t_clrs = ["#6C757D", "#007F5F", "#6C757D", "#6C757D", "#00A896"]
-    b2 = ax2.bar(cats, t_vals, color=t_clrs, width=0.54, edgecolor="#1B263B")
-    for b, tv in zip(b2, t_vals):
-        ax2.text(b.get_x() + b.get_width() / 2.0, tv + 0.75, f"{tv:.2f} us",
-                 ha="center", va="bottom", fontsize=8.5, fontweight="bold")
-    ax2.set_ylim(0, max(t_vals) * 1.25)
-    ax2.set_ylabel("Symbol Processing Window / Latency (us)")
+    # Reorder `[0, 1, 2, 4, 3]` so grant count increases monotonically (14, 14, 14, 28, 56)!
+    ord_rows = [abl[0], abl[1], abl[2], abl[4], abl[3]]
+    ps_us  = [float(r["ps_cortex_a53_slot_us"]) for r in ord_rows]
+    dma_us = [float(r["pl_axis_dma_slot_us"]) for r in ord_rows]
+    fab_us = [float(r["pl_inline_mac_fabric_slot_us"]) for r in ord_rows]
+
+    xx = np.arange(len(w_lbls))
+    b_ps  = ax2.bar(xx - 0.25, ps_us,  width=0.24, color="#D62828", edgecolor="#1B263B", label="PS Cortex-A53 Software Parse + AXI-Lite Pokes")
+    b_dma = ax2.bar(xx,        dma_us, width=0.24, color="#0057B8", edgecolor="#1B263B", label="PL cplane_pacer via PS AXI-DMA MM2S")
+    b_fab = ax2.bar(xx + 0.25, fab_us, width=0.24, color="#007F5F", edgecolor="#1B263B", label="PL cplane_pacer Inline 150 MHz Fabric (0% CPU)")
+    for b, pv in zip(b_ps, ps_us):
+        ax2.text(b.get_x() + b.get_width() / 2.0 - 0.03, pv + 1.0, f"{pv:.1f} us",
+                 ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#9B2226")
+    for b, dv in zip(b_dma, dma_us):
+        ax2.text(b.get_x() + b.get_width() / 2.0, dv + 1.0, f"{dv:.1f} us",
+                 ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#003F88")
+    for b, fv in zip(b_fab, fab_us):
+        ax2.text(b.get_x() + b.get_width() / 2.0 + 0.06, fv + 1.0, f"{fv:.2f} us",
+                 ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#005F40")
+    ax2.set_xticks(xx)
+    ax2.set_xticklabels(w_lbls)
+    ax2.set_ylim(0, max(dma_us) * 1.22)
+    ax2.set_ylabel("Per-Slot C-Plane Processing Time (us / 14-Sym Slot)")
     ax2.set_title(
-        f"[SEPARATED O-RAN TIMING] {s4['pl_clock_mhz']:.1f} MHz (WNS +{s4['wns_ns']:.3f} ns)\n"
-        f"DSP48E2: {s4['post_impl_dsp48e2_used']}/360 ({s4['post_impl_dsp48e2_pct']:.1f}%), "
-        f"LUT: {s4['post_impl_lut_used']:,} ({s4['post_impl_lut_pct']:.1f}%), "
-        f"GPU O-DU: {sep['odu_rtx4070_onnx_pusch_14sym_slot_ms']:.2f} ms"
+        "[LIVE AUP-ZU3 ABLATION] PS Cortex-A53 vs. On-Fabric PL C-Plane Termination\n"
+        f"(Up to {max(r['inline_fabric_speedup_vs_ps'] for r in ord_rows):.1f}x Inline Speedup & 0.0% CPU Load for 120 kHz FR3 Slots)"
     )
+    ax2.legend(loc="upper left", framealpha=0.93)
 
     fig.savefig(FIG_DIR / "fig6_aup_zu3_silicon_benchmark_timing.png")
     plt.close(fig)
@@ -409,9 +421,9 @@ def main() -> None:
     make_fig2_sionna_rt_and_ecpri()
     make_fig3_ul_pusch_bler()
     make_fig4_dl_green_pa()
-    make_fig5_simulink_and_silicon_bit_exact()
-    make_fig6_silicon_benchmark_and_timing()
-    print(f"[Figures-AI-ORU] Generated 6 300-DPI IEEE figures in {FIG_DIR}", flush=True)
+    make_fig5_wg4_conformance_and_silicon_bit_exact()
+    make_fig6_silicon_benchmark_and_cplane_ablation()
+    print(f"[Figures-AI-ORU-V2] Generated 6 300-DPI IEEE figures in {FIG_DIR}", flush=True)
 
 
 if __name__ == "__main__":

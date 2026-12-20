@@ -1,0 +1,44 @@
+test_id,plane,title,execution_venue,status,measured_evidence
+3.1.1.1,M-Plane,IPv4 & SSH Call-Home Connection Establishment,WG4 NETCONF/YANG Server,PASS,Authenticated session_id=101; untrusted SSH fingerprint rejected (ssh-host-key-mismatch)
+3.1.1.2,M-Plane,NETCONF RFC 6241 <hello> Capability Exchange,WG4 NETCONF/YANG Server,PASS,Advertised O-RAN WG4 v17.0 + ai-oru-ext:2.0 YANG capabilities; malformed <hello> rejected
+3.1.2.1,M-Plane,RFC 5277 <create-subscription> Event Stream,WG4 NETCONF/YANG Server,PASS,NETCONF notification subscription active
+3.1.3.1,M-Plane,Supervision Watchdog Reset (30 Cycles),WG4 NETCONF/YANG Server,PASS,30/30 watchdog cycles maintained session alive (55s < 75s)
+3.1.3.2,M-Plane,Supervision Guard-Timer Expiry Disconnect,WG4 NETCONF/YANG Server,PASS,Session automatically terminated at 76.0 s > (60 s + 15 s guard)
+3.1.4.1,M-Plane,Full Operational Datastore <get> Retrieval,WG4 NETCONF/YANG Server,PASS,Retrieved 7 top-level WG4 YANG trees (1520 XML bytes)
+3.1.4.2,M-Plane,Subtree-Filtered <get> Retrieval,WG4 NETCONF/YANG Server,PASS,Subtree filter isolated uplane-conf; non-matching subtree returned empty <data/>
+3.1.5.1S,M-Plane,Alarm Notification with S-Plane (Fault ID 17),WG4 NETCONF/YANG Server,PASS,Delivered RFC 5277 alarm-notif fault-id=17 (sync-ptp HOLDOVER)
+3.1.5.1NS,M-Plane,Alarm Notification without S-Plane (Fault ID 1000),WG4 NETCONF/YANG Server,PASS,Delivered RFC 5277 alarm-notif fault-id=1000 with splane-active=false
+3.1.5.2,M-Plane,Active Alarm List <get> Verification,WG4 NETCONF/YANG Server,PASS,"Active alarm list accurately reports fault-ids [17, 1000]"
+3.1.6.1,M-Plane,SFTP + SHA-256 Software Download & Install (SLOT1),WG4 NETCONF/YANG Server,PASS,Installed verified image into inactive SLOT1 (sha256=f8db81c773f89eab...)
+3.1.6.2,M-Plane,Negative Software Update Security Rejections,WG4 NETCONF/YANG Server,PASS,"Rejected untrusted SFTP key, bad SHA-256, and running-slot SLOT0 overwrite"
+3.1.7.1,M-Plane,Atomic A/B Software Activation (No Reboot),WG4 NETCONF/YANG Server,PASS,Marked SLOT1 active while SLOT0 remained running without OS reboot
+3.1.7.2,M-Plane,Supplemental Zero-Reboot <reset> Slot Switchover,WG4 NETCONF/YANG Server,PASS,Switched running slot SLOT0 -> SLOT1 with O(1) epoch increment & zero OS reboot
+3.1.8.1,M-Plane,NACM RBAC: sudo Account Full Privileges,WG4 NETCONF/YANG Server,PASS,"sudo verified across user-mgmt, software-install, reset, and edit-config"
+3.1.8.2,M-Plane,NACM RBAC: nms Account Write/SW Denial,WG4 NETCONF/YANG Server,PASS,nms permitted <get>/logs; denied <edit-config> (access-denied)
+3.1.8.3,M-Plane,NACM RBAC: fm-pm Account Read/Notif Scope,WG4 NETCONF/YANG Server,PASS,fm-pm permitted <get> & <create-subscription>; denied <edit-config>
+3.1.8.4,M-Plane,NACM RBAC: swm Account SW-Lifecycle Scope,WG4 NETCONF/YANG Server,PASS,swm permitted inactive SLOT0 software install; denied U-Plane <edit-config>
+3.1.8.5,M-Plane,NACM RBAC: smo Account Carrier & SW Control,WG4 NETCONF/YANG Server,PASS,smo permitted U-Plane carrier reconfiguration & software lifecycle
+3.1.8.6,M-Plane,NACM RBAC: hybrid-odu Account U-Plane Control,WG4 NETCONF/YANG Server,PASS,hybrid-odu permitted U-Plane <edit-config>; denied software-activate
+3.1.8.7,M-Plane,Hybrid M-Plane sudo-Only User-Admin Enforcement,WG4 NETCONF/YANG Server,PASS,Hybrid M-Plane denied user-mgmt to non-sudo smo session
+3.1.8.8,M-Plane,Hierarchical M-Plane smo vs. hybrid-odu Admin Isolation,WG4 NETCONF/YANG Server,PASS,Hierarchical M-Plane granted user-mgmt to smo and denied hybrid-odu
+3.1.8.9,M-Plane,SHARED-ORU-MULTI-OPERATOR Carrier Isolation,WG4 NETCONF/YANG Server,PASS,Operator-B blocked from Operator-A carrier; isolated to Operator-B eAxC 0x0201
+3.1.8.10,M-Plane,Self-Service <change-password> Verification,WG4 NETCONF/YANG Server,PASS,Role self-updated password & re-authenticated over SSH Call-Home
+3.1.10.1,M-Plane,Runtime Single-Bitstream 20/40/100 MHz & Codec <edit-config>,WG4 NETCONF/YANG Server,PASS,Reconfigured 20->40->100 MHz & BFP14->AI-FH4 via O(1) epoch barrier (epoch=7)
+3.1.10.2,M-Plane,Negative Invalid Carrier/Codec <edit-config> Rejection,WG4 NETCONF/YANG Server,PASS,Rejected 75 MHz & INVALID99 codec with atomic datastore preservation at 100 MHz
+3.1.12.1,M-Plane,Host-Key-Verified SFTP Troubleshooting Log Upload,WG4 NETCONF/YANG Server,PASS,Uploaded 159 B signed troubleshooting archive; bad SFTP host key rejected
+3.1.12.2,M-Plane,Host-Key-Verified SFTP Diagnostic Trace Log Upload,WG4 NETCONF/YANG Server,PASS,Uploaded 149 B trace archive (sha256=0fb5b39d3e10f036...)
+3.2.2.1,UC-Plane,"DL C/U-Plane T2a Reception Window, PM Counters & Out-of-Window TX Mute (20/40/100 MHz)",Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"HW PM on_time=66, late=1, early=1; late/early DAC peak=0.0000/0.0000 (100% zeroed)"
+3.2.2.2,UC-Plane,UL C/U-Plane Ta3 Transmission Window & Sequence Continuity (20/40/100 MHz),Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"Live 4096-FFT UL 1024-QAM EVM: 20M=0.041%, 40M=0.041%, 100M=0.041% (0 sequence gaps)"
+3.2.3.1,UC-Plane,Full-Grid DL 1024-QAM OFDM Waveform Accuracy across 20/40/100 MHz (MTU-1500),Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"Live Silicon 4096-IFFT 1024-QAM EVM (BFP14): 20M=0.042%, 40M=0.041%, 100M=0.041% (3GPP limit 2.5%)"
+3.2.3.5,UC-Plane,Partial-PRB DL Allocation & Hardware Clear-on-Read Zero-Fill (20/40/100 MHz),Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"Unallocated PRB leakage: 20M=-68.98 dB, 40M=-69.32 dB, 100M=-68.62 dB; Active EVM=0.201%"
+3.2.3.6,UC-Plane,Absent U-Plane Symbol & Section Type 0 Idle Hardware TX Mute,Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"ST0 Idle peak=0.0000, Absent-UP peak=0.0000 across 4,096 samples (HW pm_muted=4)"
+3.2.4.1,UC-Plane,UL 4096-FFT Demodulation & Multi-Codec MTU-1500 Packetization (UNC16/BFP14/BFP9/MuLaw8),Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"100 MHz UL Silicon 4096-FFT + Codec EVMs: UNC16=0.041%, BFP14=0.041%, BFP9=0.226%, MuLaw8=0.984%"
+3.2.5.7,UC-Plane,Interleaved Resource-Block (rb=1 Even/Odd Stride) Conformance (20/40/100 MHz),Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"Odd-PRB isolation: 20M=-69.12 dB, 40M=-68.95 dB, 100M=-68.72 dB; Even-PRB EVM=0.202%"
+3.2.5.8.1,UC-Plane,Section Type 3 NR Short-PRACH First-Try Detection at Carrier Band Edges (PRB 0 & PRB 261),Live AUP-ZU3 XCZU3EG PL + xfft:9.1 + HW PRACH Engine,PASS,"PRB0: pream=17/17, TA=6/6, EVM=4.94%, HW_E=932807 | PRB261: pream=41/41, TA=11/11, EVM=4.98%, HW_E=924806"
+3.2.6.1,UC-Plane,"DL Multi-Codec Fronthaul Decompression (UNC16, BFP14, BFP9, MuLaw8) -> Live 4096-IFFT",Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"100 MHz 1024-QAM Silicon DL EVMs: UNC16=0.041%, BFP14=0.041%, BFP9=0.227%, MuLaw8=0.969%"
+3.3.2,S-Plane,ITU-T G.8275.1 State Machine & 30 s Holdover Conformance (clockClass 248->6->7->248->6),Live AUP-ZU3 0x88F7 HW PHC + Sub-ns PI Servo,PASS,"Live AUP-ZU3 0x88F7 PHC classes=[248, 6, 7, 248, 6]; 30s servo RMS=0.117 ns"
+3.3.3,S-Plane,"650-Capture (2,490 s) ITU-T G.8275.1 LLS-C1/C2/C3 Dynamic Wander Tracking",Hardware-Matched Sub-ns PI Servo,PASS,"650/650 captures passed: mean_freq_err=0.0623 ppb (<1.0 ppb), max_|TE|=0.43 ns (<1,500 ns)"
+6G-CATB-1,6G-CatB-AI,O-RAN WG4 Category-B Section Extension Type 11 On-Fabric Per-Symbol Beamforming,Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"HW ExtType=11 BFW=0x11251657 | Beam phase_err=0.004 deg, gain_err=0.000 dB, 1024-QAM EVM=0.049%"
+6G-AIFH4-2,6G-CatB-AI,Learned 4-Bit AI-FH4 (-53.6% Fronthaul vs. BFP9) Wire-Format eCPRI -> Live 4096-IFFT,Live AUP-ZU3 XCZU3EG PL + xfft:9.1,PASS,"64-QAM AI-FH4 (13 B/PRB) Live Silicon EVMs: 20M=3.477%, 40M=3.529%, 100M=3.466% (3GPP 64-QAM limit 8.0%)"
+6G-GANDPD-3,6G-CatB-AI,Integrated On-Fabric 4096-IFFT -> Soft-CFR -> 24-Tap WL-DVR24 GaN PA Linearization,Live AUP-ZU3 Silicon + APA_200MHz GaN PA Twin,PASS,"Live 100 MHz 4096-IFFT+WL-DVR24 RMS=0.563 | Post-GaN ACLR=-45.8 dBc, EVM=0.871%, -61.24% PA DC Power"
+6G-FR3-AIODU-4,6G-CatB-AI,FR3 7.8 GHz Split-7.2x UL I/Q Whitener + RTX 4070 ONNX GPU Neural PUSCH O-DU,Live AUP-ZU3 + RTX 4070 CUDAExecutionProvider,PASS,4b AI-FH4 + Neural O-DU BLER@7dB=0.0688 vs. 9b BFP9+LMMSE=0.9812 (1.709 ms/slot)

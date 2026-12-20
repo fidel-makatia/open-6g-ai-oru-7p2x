@@ -80,16 +80,16 @@ def draw_hud_on_frame(
     sec = (fr - 1) / 24.0
     act_idx = min((fr - 1) // 240, 5)
     act_titles = [
-        "ACT I (0-10s): ANSYS HFSS 7.80 GHz 8-PORT (2x2 DUAL-POL 4T4R) O-RU PANEL + SIONNA RT CUDA AD",
-        "ACT II (10-20s): NON-AI O-RU (BFP9, 6.62 Gbps) — UL MIRROR-SUBCARRIER I/Q IMAGE & 98.1% PUSCH BLER!",
+        "ACT I (0-10s): ANSYS HFSS 7.80 GHz 8-PORT (4T4R) CAT-B O-RU PANEL + SIONNA RT CUDA AD (+2.46 dB)",
+        "ACT II (10-20s): 4-PLANE O-RAN WG4 v17.01 ON-FABRIC TERMINATION (C/U/S/M-PLANE + 4096-FFT, 43/43 PASS!)",
         "ACT III (20-30s): CO-DESIGNED AI-O-RU (4-BIT AI-FH4, -53.6% FH) + SIONNA ONNX GPU NEURAL O-DU",
         "ACT IV (30-40s): GREEN DL O-RU GaN PA LINEARIZATION — -61.2% PA DC POWER (-306.9 W) & 0.87% 256-QAM EVM!",
-        "ACT V (40-50s): LIVE PHYSICAL AUP-ZU3 (XCZU3EG) — 14-STAGE II=1 Q2.13 CORE & 100 SPLIT-7.2x FRAMES",
-        "ACT VI (50-60s): END-TO-END OPEN-6G AI-O-RU DIGITAL TWIN & SEPARATED O-RAN SPLIT-7.2x TIMING",
+        "ACT V (40-50s): LIVE AUP-ZU3 (XCZU3EG @ 150 MHz) — 20/40/100 MHz SINGLE-BITSTREAM & PS-vs-PL OFF-LOAD",
+        "ACT VI (50-60s): END-TO-END STANDARDS-COMPLIANT OPEN-6G AI-O-RU v2.0 DIGITAL TWIN SUMMARY",
     ]
 
     drw.rounded_rectangle([24, 18, 1896, 92], radius=10, fill=(8, 14, 24, 212), outline=(45, 220, 145, 220), width=2)
-    drw.text((40, 26), "OPEN-6G AI-O-RU: O-RAN SPLIT-7.2x BIDIRECTIONAL 7.80 GHz DIGITAL O-RU + SIONNA GPU O-DU + LIVE AUP-ZU3", font=f_title, fill=(238, 248, 255, 255))
+    drw.text((40, 26), "OPEN-6G AI-O-RU v2.0: 4-PLANE O-RAN WG4 (43/43 PASS) + ON-FABRIC 4096-FFT + GaN DPD + LIVE AUP-ZU3", font=f_title, fill=(238, 248, 255, 255))
     drw.text((40, 56), act_titles[act_idx], font=f_sub, fill=(255, 192, 82, 255))
     drw.text((1685, 56), f"T = {sec:05.2f} / 60.00 s", font=f_sub, fill=(115, 250, 175, 255))
 
@@ -124,7 +124,7 @@ def draw_hud_on_frame(
     )
     drw.text(
         (40, 984),
-        f"100 Split-7.2x Frames  : {s4['distinct_dma_frames_passed']}/100 Bidirectional (50 DL + 50 UL = {s4['verified_int16_output_words_total']:,} Int16 Words, 0 JTAG/CRC Err) | CRC0={s4['frame0_fpga_crc32']}",
+        f"WG4 43/43 + 100 Frames : 39/39 WG4 Non-FDD + 4/4 6G Cat-B/AI PASS (20/40/100 MHz 1024-QAM <0.5% EVM) | {s4['distinct_dma_frames_passed']}/100 Split-7.2x Frames (0 Err)",
         font=f_mono, fill=(225, 245, 230, 255),
     )
     drw.text(

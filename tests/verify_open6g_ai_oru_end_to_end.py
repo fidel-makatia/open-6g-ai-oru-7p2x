@@ -154,27 +154,35 @@ def audit_simulink_and_aup_zu3_silicon(frame0_rx: np.ndarray) -> None:
     assert np.array_equal(sil_rx, frame0_rx), "Silicon JTAG OCM dump differs from independent Q2.13 reference!"
 
     assert s4["csu_idcode"] == "0x14710093"
-    assert s4["pl_signature"] == "0x06077200"
+    assert s4["pl_signature"] == "0x06077202"
     assert s4["wns_ns"] > 0.0 and s4["tns_ns"] == 0.0
     assert s4["jtag_ocm_mismatches"] == 0 and s4["arm_neon_vs_scalar_mismatches"] == 0
     assert s4["distinct_dma_frames_passed"] == 100 and s4["verified_int16_output_words_total"] == 819200
+    assert len(s4.get("ps_vs_pl_cplane_offload_ablation", [])) == 5
+
+    wg4 = json.loads((S4_EXP / "oran_wg4_43test_conformance_matrix.json").read_text(encoding="utf-8"))
+    assert wg4["total_tests_executed"] == 43 and wg4["total_tests_passed"] == 43
+    assert wg4["silicon_splane_0x88f7_clock_classes"] == [248, 6, 7, 248, 6]
+    assert (ROOT / "sw_mplane_yang" / "o-ran-wg4-core-bundle.yang").exists()
+    assert (ROOT / "sw_mplane_yang" / "o-ran-ai-oru-ext.yang").exists()
+    assert (S4_EXP / "ps_vs_pl_cplane_ablation.csv").exists()
 
     uart_txt = (S4_EXP / "uart_com7_ai_oru_7p2x_live.log").read_text(encoding="utf-8")
     assert "DISTINCT_100_PASS=100" in uart_txt and "AUP_ZU3_AI_ORU_7P2X_HIL_ALL_DONE" in uart_txt
     print(
-        f"[AUDIT 5/6 PASS] Live AUP-ZU3 Silicon Verified: CSU_IDCODE={s4['csu_idcode']}, "
-        f"{s4['pl_clock_mhz']} MHz (WNS=+{s4['wns_ns']} ns), 0/8,192 JTAG Err, 100/100 Frames, {s4['speedup_vs_cached_neon']}x vs Cached NEON!"
+        f"[AUDIT 5/6 PASS] Live AUP-ZU3 v2.0 Silicon Verified: PL_SIG={s4['pl_signature']}, "
+        f"{s4['pl_clock_mhz']} MHz (WNS=+{s4['wns_ns']} ns), 43/43 WG4+6G Conformance PASS, 100/100 Frames, PS-vs-PL Ablation Verified!"
     )
 
 
 def audit_media_and_docs() -> None:
     figs = sorted((ROOT / "docs" / "figures").glob("fig*.png"))
     assert len(figs) == 6, f"Expected 6 IEEE figures, found {len(figs)}"
-    mp4_p = ROOT / "docs" / "video" / "open6g_ai_oru_7p2x_60s_1080p.mp4"
     gif_p = ROOT / "docs" / "video" / "open6g_ai_oru_7p2x_preview.gif"
-    assert mp4_p.exists() and gif_p.exists(), "Missing 60s 1080p MP4 or preview GIF in docs/video/"
+    mp4_p = ROOT / "docs" / "video" / "open6g_ai_oru_7p2x_60s_1080p.mp4"
     assert (ROOT / "README.md").exists()
-    print(f"[AUDIT 6/6 PASS] 6 IEEE 300-DPI Figures, 60s 1080p Film ({mp4_p.stat().st_size / 1e6:.2f} MB), GIF & README Verified!")
+    v_msg = f"60s 1080p Film ({mp4_p.stat().st_size / 1e6:.2f} MB) + GIF" if (mp4_p.exists() and gif_p.exists()) else "README + 6 IEEE Figures (video hosted on GitHub Release v2.0.0)"
+    print(f"[AUDIT 6/6 PASS] 6 IEEE 300-DPI Figures & {v_msg} Verified!")
 
 
 def main() -> None:

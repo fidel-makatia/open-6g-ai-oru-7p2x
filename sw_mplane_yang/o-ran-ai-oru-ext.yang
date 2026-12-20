@@ -1,0 +1,35 @@
+module o-ran-ai-oru-ext {
+  yang-version 1.1;
+  namespace "urn:o-ran:ai-oru-ext:2.0";
+  prefix "o-ran-ai";
+
+  organization "Open-6G AI-O-RU Open-Source Project (O-RAN WG4 / nGRG Compatible)";
+  description
+    "O-RAN WG4 M-Plane YANG augmentation for Category-B Section Extension Type 11
+     beamforming, 4-bit AI-FH4 / Spatial-Subband Neural Fronthaul (udCompMeth=0xF),
+     and runtime Q2.13 Soft-CFR + 24-Tap Widely-Linear DVR GaN PA predistortion.";
+
+  revision "2026-12-20" {
+    description "v2.0.0 — Full 4-Plane WG4 Conformance + Category-B AI-Native 6G O-RU.";
+  }
+
+  container ai-oru-capabilities {
+    config false;
+    leaf category { type enumeration { enum CAT_A; enum CAT_B_AI; } default CAT_B_AI; }
+    leaf supported-bandwidths-mhz { type string; default "20,40,100,200,400"; }
+    leaf supported-compression-methods { type string; default "UNC16,BFP14,BFP9,MULAW8,AI-FH4"; }
+    leaf on-fabric-fft-size { type uint16; default 4096; }
+    leaf on-fabric-dpd-taps { type uint8; default 24; }
+  }
+
+  container ai-oru-config {
+    leaf active-carrier-bw-mhz { type uint16; default 100; }
+    leaf active-scs-khz { type uint16; default 30; }
+    leaf active-compression { type string; default "AI-FH4"; }
+    leaf cplane-in-pl-enable { type boolean; default true; }
+    leaf catb-beamforming-enable { type boolean; default true; }
+    leaf gan-dpd-wldvr24-enable { type boolean; default true; }
+    leaf cfr-threshold-q13 { type uint16; default 4506; }
+    leaf iq-imbalance-comp-enable { type boolean; default true; }
+  }
+}

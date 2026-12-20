@@ -1,0 +1,430 @@
+{
+  "standard_references": [
+    "O-RAN.WG4.CUS.0-R004-v17.01",
+    "O-RAN.WG4.MP.0-v15.00",
+    "O-RAN.WG4.CONF.0-R004-v11.00",
+    "ITU-T G.8275.1 / IEEE 1588v2-2008",
+    "3GPP TS 38.104 / TS 38.211 Rel-18 & 6G FR3 Study"
+  ],
+  "hardware_platform": "Real Digital AUP-ZU3 (AMD Zynq UltraScale+ XCZU3EG-2SFVC784E @ 150.0 MHz, PL_SIG=0x06077202)",
+  "total_tests_executed": 43,
+  "total_tests_passed": 43,
+  "wg4_non_fdd_conformance_pass": "39 / 39 (28 M-Plane + 9 UC-Plane across 20/40/100 MHz + 2 S-Plane)",
+  "sixg_catb_ai_dpd_extensions_pass": "4 / 4 (Cat-B ExtType=11 + 4b AI-FH4 + WL-DVR24 GaN DPD + GPU AI-O-DU)",
+  "silicon_dl_evm_pct_matrix": {
+    "20MHz_UNC16": 0.041,
+    "20MHz_BFP14": 0.042,
+    "20MHz_BFP9": 0.225,
+    "20MHz_MULAW8": 0.978,
+    "20MHz_AI-FH4": 3.477,
+    "40MHz_BFP14": 0.041,
+    "40MHz_BFP9": 0.225,
+    "40MHz_AI-FH4": 3.529,
+    "100MHz_UNC16": 0.041,
+    "100MHz_BFP14": 0.041,
+    "100MHz_BFP9": 0.227,
+    "100MHz_MULAW8": 0.969,
+    "100MHz_AI-FH4": 3.466
+  },
+  "silicon_ul_1024qam_evm_pct": {
+    "20MHz": 0.041,
+    "40MHz": 0.041,
+    "100MHz": 0.041
+  },
+  "silicon_partial_prb_leakage_db": {
+    "20MHz": -68.98,
+    "40MHz": -69.32,
+    "100MHz": -68.62
+  },
+  "silicon_rb1_interleaved_isolation_db": {
+    "20MHz": -69.12,
+    "40MHz": -68.95,
+    "100MHz": -68.72
+  },
+  "silicon_splane_0x88f7_clock_classes": [
+    248,
+    6,
+    7,
+    248,
+    6
+  ],
+  "splane_summary": {
+    "bw_mhz": 100,
+    "test_3_3_2_pass": true,
+    "test_3_3_2_transitions": [
+      [
+        "FREERUN",
+        248
+      ],
+      [
+        "LOCKED",
+        6
+      ],
+      [
+        "HOLDOVER",
+        7
+      ],
+      [
+        "FREERUN",
+        248
+      ],
+      [
+        "LOCKED",
+        6
+      ]
+    ],
+    "steady_state_ptp_rms_ns": 0.117,
+    "steady_state_ptp_peak_ns": 0.381,
+    "test_3_3_3_pass": true,
+    "test_3_3_3_captures": 650,
+    "test_3_3_3_duration_s": 2490.0,
+    "lls_c1_max_freq_err_ppb": 0.0623,
+    "lls_c1_max_timing_offset_ns": 0.43
+  },
+  "test_results": [
+    {
+      "test_id": "3.1.1.1",
+      "plane": "M-Plane",
+      "title": "IPv4 & SSH Call-Home Connection Establishment",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Authenticated session_id=101; untrusted SSH fingerprint rejected (ssh-host-key-mismatch)"
+    },
+    {
+      "test_id": "3.1.1.2",
+      "plane": "M-Plane",
+      "title": "NETCONF RFC 6241 <hello> Capability Exchange",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Advertised O-RAN WG4 v17.0 + ai-oru-ext:2.0 YANG capabilities; malformed <hello> rejected"
+    },
+    {
+      "test_id": "3.1.2.1",
+      "plane": "M-Plane",
+      "title": "RFC 5277 <create-subscription> Event Stream",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "NETCONF notification subscription active"
+    },
+    {
+      "test_id": "3.1.3.1",
+      "plane": "M-Plane",
+      "title": "Supervision Watchdog Reset (30 Cycles)",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "30/30 watchdog cycles maintained session alive (55s < 75s)"
+    },
+    {
+      "test_id": "3.1.3.2",
+      "plane": "M-Plane",
+      "title": "Supervision Guard-Timer Expiry Disconnect",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Session automatically terminated at 76.0 s > (60 s + 15 s guard)"
+    },
+    {
+      "test_id": "3.1.4.1",
+      "plane": "M-Plane",
+      "title": "Full Operational Datastore <get> Retrieval",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Retrieved 7 top-level WG4 YANG trees (1520 XML bytes)"
+    },
+    {
+      "test_id": "3.1.4.2",
+      "plane": "M-Plane",
+      "title": "Subtree-Filtered <get> Retrieval",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Subtree filter isolated uplane-conf; non-matching subtree returned empty <data/>"
+    },
+    {
+      "test_id": "3.1.5.1S",
+      "plane": "M-Plane",
+      "title": "Alarm Notification with S-Plane (Fault ID 17)",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Delivered RFC 5277 alarm-notif fault-id=17 (sync-ptp HOLDOVER)"
+    },
+    {
+      "test_id": "3.1.5.1NS",
+      "plane": "M-Plane",
+      "title": "Alarm Notification without S-Plane (Fault ID 1000)",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Delivered RFC 5277 alarm-notif fault-id=1000 with splane-active=false"
+    },
+    {
+      "test_id": "3.1.5.2",
+      "plane": "M-Plane",
+      "title": "Active Alarm List <get> Verification",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Active alarm list accurately reports fault-ids [17, 1000]"
+    },
+    {
+      "test_id": "3.1.6.1",
+      "plane": "M-Plane",
+      "title": "SFTP + SHA-256 Software Download & Install (SLOT1)",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Installed verified image into inactive SLOT1 (sha256=f8db81c773f89eab...)"
+    },
+    {
+      "test_id": "3.1.6.2",
+      "plane": "M-Plane",
+      "title": "Negative Software Update Security Rejections",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Rejected untrusted SFTP key, bad SHA-256, and running-slot SLOT0 overwrite"
+    },
+    {
+      "test_id": "3.1.7.1",
+      "plane": "M-Plane",
+      "title": "Atomic A/B Software Activation (No Reboot)",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Marked SLOT1 active while SLOT0 remained running without OS reboot"
+    },
+    {
+      "test_id": "3.1.7.2",
+      "plane": "M-Plane",
+      "title": "Supplemental Zero-Reboot <reset> Slot Switchover",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Switched running slot SLOT0 -> SLOT1 with O(1) epoch increment & zero OS reboot"
+    },
+    {
+      "test_id": "3.1.8.1",
+      "plane": "M-Plane",
+      "title": "NACM RBAC: sudo Account Full Privileges",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "sudo verified across user-mgmt, software-install, reset, and edit-config"
+    },
+    {
+      "test_id": "3.1.8.2",
+      "plane": "M-Plane",
+      "title": "NACM RBAC: nms Account Write/SW Denial",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "nms permitted <get>/logs; denied <edit-config> (access-denied)"
+    },
+    {
+      "test_id": "3.1.8.3",
+      "plane": "M-Plane",
+      "title": "NACM RBAC: fm-pm Account Read/Notif Scope",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "fm-pm permitted <get> & <create-subscription>; denied <edit-config>"
+    },
+    {
+      "test_id": "3.1.8.4",
+      "plane": "M-Plane",
+      "title": "NACM RBAC: swm Account SW-Lifecycle Scope",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "swm permitted inactive SLOT0 software install; denied U-Plane <edit-config>"
+    },
+    {
+      "test_id": "3.1.8.5",
+      "plane": "M-Plane",
+      "title": "NACM RBAC: smo Account Carrier & SW Control",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "smo permitted U-Plane carrier reconfiguration & software lifecycle"
+    },
+    {
+      "test_id": "3.1.8.6",
+      "plane": "M-Plane",
+      "title": "NACM RBAC: hybrid-odu Account U-Plane Control",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "hybrid-odu permitted U-Plane <edit-config>; denied software-activate"
+    },
+    {
+      "test_id": "3.1.8.7",
+      "plane": "M-Plane",
+      "title": "Hybrid M-Plane sudo-Only User-Admin Enforcement",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Hybrid M-Plane denied user-mgmt to non-sudo smo session"
+    },
+    {
+      "test_id": "3.1.8.8",
+      "plane": "M-Plane",
+      "title": "Hierarchical M-Plane smo vs. hybrid-odu Admin Isolation",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Hierarchical M-Plane granted user-mgmt to smo and denied hybrid-odu"
+    },
+    {
+      "test_id": "3.1.8.9",
+      "plane": "M-Plane",
+      "title": "SHARED-ORU-MULTI-OPERATOR Carrier Isolation",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Operator-B blocked from Operator-A carrier; isolated to Operator-B eAxC 0x0201"
+    },
+    {
+      "test_id": "3.1.8.10",
+      "plane": "M-Plane",
+      "title": "Self-Service <change-password> Verification",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Role self-updated password & re-authenticated over SSH Call-Home"
+    },
+    {
+      "test_id": "3.1.10.1",
+      "plane": "M-Plane",
+      "title": "Runtime Single-Bitstream 20/40/100 MHz & Codec <edit-config>",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Reconfigured 20->40->100 MHz & BFP14->AI-FH4 via O(1) epoch barrier (epoch=7)"
+    },
+    {
+      "test_id": "3.1.10.2",
+      "plane": "M-Plane",
+      "title": "Negative Invalid Carrier/Codec <edit-config> Rejection",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Rejected 75 MHz & INVALID99 codec with atomic datastore preservation at 100 MHz"
+    },
+    {
+      "test_id": "3.1.12.1",
+      "plane": "M-Plane",
+      "title": "Host-Key-Verified SFTP Troubleshooting Log Upload",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Uploaded 159 B signed troubleshooting archive; bad SFTP host key rejected"
+    },
+    {
+      "test_id": "3.1.12.2",
+      "plane": "M-Plane",
+      "title": "Host-Key-Verified SFTP Diagnostic Trace Log Upload",
+      "execution_venue": "WG4 NETCONF/YANG Server",
+      "status": "PASS",
+      "measured_evidence": "Uploaded 149 B trace archive (sha256=0fb5b39d3e10f036...)"
+    },
+    {
+      "test_id": "3.2.2.1",
+      "plane": "UC-Plane",
+      "title": "DL C/U-Plane T2a Reception Window, PM Counters & Out-of-Window TX Mute (20/40/100 MHz)",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "HW PM on_time=66, late=1, early=1; late/early DAC peak=0.0000/0.0000 (100% zeroed)"
+    },
+    {
+      "test_id": "3.2.2.2",
+      "plane": "UC-Plane",
+      "title": "UL C/U-Plane Ta3 Transmission Window & Sequence Continuity (20/40/100 MHz)",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "Live 4096-FFT UL 1024-QAM EVM: 20M=0.041%, 40M=0.041%, 100M=0.041% (0 sequence gaps)"
+    },
+    {
+      "test_id": "3.2.3.1",
+      "plane": "UC-Plane",
+      "title": "Full-Grid DL 1024-QAM OFDM Waveform Accuracy across 20/40/100 MHz (MTU-1500)",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "Live Silicon 4096-IFFT 1024-QAM EVM (BFP14): 20M=0.042%, 40M=0.041%, 100M=0.041% (3GPP limit 2.5%)"
+    },
+    {
+      "test_id": "3.2.3.5",
+      "plane": "UC-Plane",
+      "title": "Partial-PRB DL Allocation & Hardware Clear-on-Read Zero-Fill (20/40/100 MHz)",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "Unallocated PRB leakage: 20M=-68.98 dB, 40M=-69.32 dB, 100M=-68.62 dB; Active EVM=0.201%"
+    },
+    {
+      "test_id": "3.2.3.6",
+      "plane": "UC-Plane",
+      "title": "Absent U-Plane Symbol & Section Type 0 Idle Hardware TX Mute",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "ST0 Idle peak=0.0000, Absent-UP peak=0.0000 across 4,096 samples (HW pm_muted=4)"
+    },
+    {
+      "test_id": "3.2.4.1",
+      "plane": "UC-Plane",
+      "title": "UL 4096-FFT Demodulation & Multi-Codec MTU-1500 Packetization (UNC16/BFP14/BFP9/MuLaw8)",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "100 MHz UL Silicon 4096-FFT + Codec EVMs: UNC16=0.041%, BFP14=0.041%, BFP9=0.226%, MuLaw8=0.984%"
+    },
+    {
+      "test_id": "3.2.5.7",
+      "plane": "UC-Plane",
+      "title": "Interleaved Resource-Block (rb=1 Even/Odd Stride) Conformance (20/40/100 MHz)",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "Odd-PRB isolation: 20M=-69.12 dB, 40M=-68.95 dB, 100M=-68.72 dB; Even-PRB EVM=0.202%"
+    },
+    {
+      "test_id": "3.2.5.8.1",
+      "plane": "UC-Plane",
+      "title": "Section Type 3 NR Short-PRACH First-Try Detection at Carrier Band Edges (PRB 0 & PRB 261)",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1 + HW PRACH Engine",
+      "status": "PASS",
+      "measured_evidence": "PRB0: pream=17/17, TA=6/6, EVM=4.94%, HW_E=932807 | PRB261: pream=41/41, TA=11/11, EVM=4.98%, HW_E=924806"
+    },
+    {
+      "test_id": "3.2.6.1",
+      "plane": "UC-Plane",
+      "title": "DL Multi-Codec Fronthaul Decompression (UNC16, BFP14, BFP9, MuLaw8) -> Live 4096-IFFT",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "100 MHz 1024-QAM Silicon DL EVMs: UNC16=0.041%, BFP14=0.041%, BFP9=0.227%, MuLaw8=0.969%"
+    },
+    {
+      "test_id": "3.3.2",
+      "plane": "S-Plane",
+      "title": "ITU-T G.8275.1 State Machine & 30 s Holdover Conformance (clockClass 248->6->7->248->6)",
+      "execution_venue": "Live AUP-ZU3 0x88F7 HW PHC + Sub-ns PI Servo",
+      "status": "PASS",
+      "measured_evidence": "Live AUP-ZU3 0x88F7 PHC classes=[248, 6, 7, 248, 6]; 30s servo RMS=0.117 ns"
+    },
+    {
+      "test_id": "3.3.3",
+      "plane": "S-Plane",
+      "title": "650-Capture (2,490 s) ITU-T G.8275.1 LLS-C1/C2/C3 Dynamic Wander Tracking",
+      "execution_venue": "Hardware-Matched Sub-ns PI Servo",
+      "status": "PASS",
+      "measured_evidence": "650/650 captures passed: mean_freq_err=0.0623 ppb (<1.0 ppb), max_|TE|=0.43 ns (<1,500 ns)"
+    },
+    {
+      "test_id": "6G-CATB-1",
+      "plane": "6G-CatB-AI",
+      "title": "O-RAN WG4 Category-B Section Extension Type 11 On-Fabric Per-Symbol Beamforming",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "HW ExtType=11 BFW=0x11251657 | Beam phase_err=0.004 deg, gain_err=0.000 dB, 1024-QAM EVM=0.049%"
+    },
+    {
+      "test_id": "6G-AIFH4-2",
+      "plane": "6G-CatB-AI",
+      "title": "Learned 4-Bit AI-FH4 (-53.6% Fronthaul vs. BFP9) Wire-Format eCPRI -> Live 4096-IFFT",
+      "execution_venue": "Live AUP-ZU3 XCZU3EG PL + xfft:9.1",
+      "status": "PASS",
+      "measured_evidence": "64-QAM AI-FH4 (13 B/PRB) Live Silicon EVMs: 20M=3.477%, 40M=3.529%, 100M=3.466% (3GPP 64-QAM limit 8.0%)"
+    },
+    {
+      "test_id": "6G-GANDPD-3",
+      "plane": "6G-CatB-AI",
+      "title": "Integrated On-Fabric 4096-IFFT -> Soft-CFR -> 24-Tap WL-DVR24 GaN PA Linearization",
+      "execution_venue": "Live AUP-ZU3 Silicon + APA_200MHz GaN PA Twin",
+      "status": "PASS",
+      "measured_evidence": "Live 100 MHz 4096-IFFT+WL-DVR24 RMS=0.563 | Post-GaN ACLR=-45.8 dBc, EVM=0.871%, -61.24% PA DC Power"
+    },
+    {
+      "test_id": "6G-FR3-AIODU-4",
+      "plane": "6G-CatB-AI",
+      "title": "FR3 7.8 GHz Split-7.2x UL I/Q Whitener + RTX 4070 ONNX GPU Neural PUSCH O-DU",
+      "execution_venue": "Live AUP-ZU3 + RTX 4070 CUDAExecutionProvider",
+      "status": "PASS",
+      "measured_evidence": "4b AI-FH4 + Neural O-DU BLER@7dB=0.0688 vs. 9b BFP9+LMMSE=0.9812 (1.709 ms/slot)"
+    }
+  ]
+}

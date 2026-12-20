@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open6g-ai-oru"
-version = "1.0.0"
-description = "Open-Source AI-Native O-RAN Split-7.2x 6G FR3 Digital O-RU Core & NVIDIA Sionna GPU O-DU Co-Design Platform"
+version = "2.0.0"
+description = "Full 4-Plane O-RAN WG4 Standards-Compliant Category-B & AI-Native 6G FR3 Digital O-RU + On-Fabric 4096-FFT + GaN DPD + Sionna GPU O-DU"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [

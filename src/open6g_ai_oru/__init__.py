@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Fidel Makatia
 # SPDX-License-Identifier: Apache-2.0
-"""Open-Source AI-Native O-RAN Split-7.2x 6G FR3 Digital O-RU & NVIDIA Sionna GPU O-DU Co-Design Library."""
+"""Open-Source Standards-Compliant O-RAN WG4 (CUS + M-Plane + S-Plane) Category-B & AI-Native 6G FR3 O-RU Library (v2.0.0)."""
 
 from .fronthaul import (
     UD_COMP_AIFH4,
@@ -21,23 +21,82 @@ from .oru_datapath import (
     quantize_q213,
     sim_ai_oru_7p2x_q213_bit_exact,
 )
+from .wg4_cus_lowphy import (
+    CARRIER_PRBS_30KHZ,
+    CP_LEN_NORMAL,
+    ECPRI_MSG_CPLANE,
+    ECPRI_MSG_OWDELAY,
+    ECPRI_MSG_UPLANE,
+    ETHERTYPE_ECPRI,
+    ETHERTYPE_VLAN,
+    FFT_SIZE_UNIFIED,
+    UD_COMP_MULAW,
+    DelayWindowProfile,
+    ORANWG4RealTimeORUEngine,
+    build_wg4_cplane_frame,
+    parse_wg4_cplane_frame,
+    segment_uplane_mtu_frames,
+    unwrap_l2_vlan_ecpri_frame,
+    wrap_l2_vlan_ecpri_frame,
+)
+from .wg4_mplane_netconf import ORANWG4MPlaneServer, SoftwareSlot
+from .wg4_splane_ptp import (
+    ETHERTYPE_PTP,
+    ORANWG4SPlaneClockServo,
+    PTP_MSG_ANNOUNCE,
+    PTP_MSG_DELAY_REQ,
+    PTP_MSG_DELAY_RESP,
+    PTP_MSG_FOLLOW_UP,
+    PTP_MSG_SYNC,
+    build_ieee1588_l2_ptp_frame,
+    parse_ieee1588_l2_ptp_frame,
+    run_wg4_splane_conformance_campaign,
+)
 
 __all__ = [
+    "CARRIER_PRBS_30KHZ",
+    "CP_LEN_NORMAL",
+    "DelayWindowProfile",
+    "ECPRI_MSG_CPLANE",
+    "ECPRI_MSG_OWDELAY",
+    "ECPRI_MSG_UPLANE",
+    "ETHERTYPE_ECPRI",
+    "ETHERTYPE_PTP",
+    "ETHERTYPE_VLAN",
+    "FFT_SIZE_UNIFIED",
     "FronthaulRateReport",
     "ORAN7p2xFronthaulCodec",
+    "ORANWG4MPlaneServer",
+    "ORANWG4RealTimeORUEngine",
+    "ORANWG4SPlaneClockServo",
     "ORUConfigHeader",
+    "PTP_MSG_ANNOUNCE",
+    "PTP_MSG_DELAY_REQ",
+    "PTP_MSG_DELAY_RESP",
+    "PTP_MSG_FOLLOW_UP",
+    "PTP_MSG_SYNC",
     "PUSCHNeuralReceiverODU",
     "ResidualBlock2D",
+    "SoftwareSlot",
     "UD_COMP_AIFH4",
     "UD_COMP_BFP",
+    "UD_COMP_MULAW",
     "UD_COMP_NONE",
     "build_dvr24_basis_float",
     "build_ecpri_cplane_type1_packet",
     "build_ecpri_uplane_packet",
+    "build_ieee1588_l2_ptp_frame",
+    "build_wg4_cplane_frame",
     "crc32_int16_le",
     "pack_oru_7p2x_dma_transaction",
     "parse_ecpri_uplane_packet",
+    "parse_ieee1588_l2_ptp_frame",
+    "parse_wg4_cplane_frame",
     "quantize_q213",
+    "run_wg4_splane_conformance_campaign",
+    "segment_uplane_mtu_frames",
     "sim_ai_oru_7p2x_q213_bit_exact",
+    "unwrap_l2_vlan_ecpri_frame",
+    "wrap_l2_vlan_ecpri_frame",
 ]
-__version__ = "1.0.0"
+__version__ = "2.0.0"

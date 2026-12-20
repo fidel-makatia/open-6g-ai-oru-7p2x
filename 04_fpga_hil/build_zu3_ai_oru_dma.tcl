@@ -1,8 +1,9 @@
 # ==============================================================================
 # Vivado 2026.1 Synthesis, Place & Route, Bitstream, and XSA Hardware Export
 # Target: Real Digital AUP-ZU3 (xczu3eg-sfvc784-2-e)
-# System: Option A (`open-6g-ai-oru-7p2x`) — Open-Source AI-Native O-RAN
-#         Split-7.2x Bidirectional (DL + UL) 6G FR3 Digital O-RU Core (`II = 1`)
+# System: Option A v2.0 (`open-6g-ai-oru-7p2x`) — Full 4-Plane O-RAN WG4
+#         (`CUS.0-R004-v17.01` + `CONF.0-R004-v11.00`) + Hardware `xfft:9.1`
+#         (`4096-Point` OFDM IFFT/FFT) + Split-7.2x AI-Native Digital O-RU Core
 # ==============================================================================
 
 set_param general.maxThreads 8
@@ -13,7 +14,7 @@ set hdl_dir    [file normalize "$proj_root/03_simulink_rtl/hdlsrc/open_6g_ai_oru
 set export_dir [file normalize "$script_dir/export"]
 file mkdir $export_dir
 
-set build_dir  [file normalize "$::env(TEMP)/vivado_ai_oru_7p2x_zu3_build"]
+set build_dir  [file normalize "$::env(TEMP)/vivado_ai_oru_7p2x_zu3_v2_build"]
 if {[file exists $build_dir]} {
     file delete -force $build_dir
 }
@@ -28,6 +29,7 @@ if {[llength $rtl_files] == 0} {
     error "No Simulink HDL Coder Verilog files found in $hdl_dir"
 }
 add_files -norecurse $rtl_files
+add_files -norecurse "$script_dir/rtl/oran_wg4_allplanes_subsys.v"
 add_files -norecurse "$script_dir/rtl/oru_7p2x_axis_dma_top.v"
 add_files -fileset constrs_1 -norecurse "$script_dir/constraints/aup_zu3_ai_oru.xdc"
 update_compile_order -fileset sources_1
@@ -51,7 +53,7 @@ set_property -dict [list \
 ] $psu
 
 set act_fclk_mhz [get_property CONFIG.PSU__CRL_APB__PL0_REF_CTRL__ACT_FREQMHZ $psu]
-puts "\[VIVADO-AI-ORU\] Actual ZynqMP PL0 Clock Frequency = $act_fclk_mhz MHz"
+puts "\[VIVADO-AI-ORU-V2\] Actual ZynqMP PL0 Clock Frequency = $act_fclk_mhz MHz"
 set fp_clk [open "$export_dir/pl_clock_mhz.txt" "w"]
 puts $fp_clk $act_fclk_mhz
 close $fp_clk
@@ -79,6 +81,22 @@ set_property -dict [list \
     CONFIG.c_s2mm_burst_size {64} \
 ] $dma0
 
+# Real On-Fabric 4096-Point Runtime-Bidirectional (IFFT / FFT) OFDM Low-PHY Engine
+set xfft0 [create_bd_cell -type ip -vlnv xilinx.com:ip:xfft:9.1 xfft0]
+set_property -dict [list \
+    CONFIG.transform_length {4096} \
+    CONFIG.implementation_options {pipelined_streaming_io} \
+    CONFIG.data_format {fixed_point} \
+    CONFIG.input_width {16} \
+    CONFIG.phase_factor_width {16} \
+    CONFIG.scaling_options {scaled} \
+    CONFIG.rounding_modes {convergent_rounding} \
+    CONFIG.aresetn {true} \
+    CONFIG.output_ordering {natural_order} \
+    CONFIG.throttle_scheme {nonrealtime} \
+    CONFIG.target_clock_frequency {150} \
+] $xfft0
+
 set oru_top [create_bd_cell -type module -reference oru_7p2x_axis_dma_top oru_top]
 set led_port [create_bd_port -dir O -from 3 -to 0 pl_led]
 
@@ -91,6 +109,7 @@ connect_bd_net [get_bd_pins psu/pl_clk0] \
     [get_bd_pins dma0/s_axi_lite_aclk] \
     [get_bd_pins dma0/m_axi_mm2s_aclk] \
     [get_bd_pins dma0/m_axi_s2mm_aclk] \
+    [get_bd_pins xfft0/aclk] \
     [get_bd_pins oru_top/aclk]
 
 connect_bd_net [get_bd_pins psu/pl_resetn0] [get_bd_pins rst0/ext_reset_in]
@@ -98,6 +117,7 @@ connect_bd_net [get_bd_pins rst0/peripheral_aresetn] \
     [get_bd_pins smc_ctrl/aresetn] \
     [get_bd_pins smc_dma/aresetn] \
     [get_bd_pins dma0/axi_resetn] \
+    [get_bd_pins xfft0/aresetn] \
     [get_bd_pins oru_top/aresetn]
 
 connect_bd_intf_net [get_bd_intf_pins psu/M_AXI_HPM0_LPD] [get_bd_intf_pins smc_ctrl/S00_AXI]
@@ -109,7 +129,12 @@ connect_bd_intf_net [get_bd_intf_pins dma0/M_AXI_S2MM]    [get_bd_intf_pins smc_
 connect_bd_intf_net [get_bd_intf_pins smc_dma/M00_AXI]    [get_bd_intf_pins psu/S_AXI_LPD]
 
 connect_bd_intf_net [get_bd_intf_pins dma0/M_AXIS_MM2S]   [get_bd_intf_pins oru_top/s_axis]
-connect_bd_intf_net [get_bd_intf_pins oru_top/m_axis]    [get_bd_intf_pins dma0/S_AXIS_S2MM]
+connect_bd_intf_net [get_bd_intf_pins oru_top/m_axis]     [get_bd_intf_pins dma0/S_AXIS_S2MM]
+
+# Connect `oru_top` AXI4-Stream Low-PHY interfaces directly to `xfft0` (`4096-pt` IFFT/FFT)
+connect_bd_intf_net [get_bd_intf_pins oru_top/m_axis_fft_cfg] [get_bd_intf_pins xfft0/S_AXIS_CONFIG]
+connect_bd_intf_net [get_bd_intf_pins oru_top/m_axis_fft_in]  [get_bd_intf_pins xfft0/S_AXIS_DATA]
+connect_bd_intf_net [get_bd_intf_pins xfft0/M_AXIS_DATA]      [get_bd_intf_pins oru_top/s_axis_fft_out]
 
 connect_bd_net [get_bd_pins oru_top/pl_led] $led_port
 
@@ -140,13 +165,13 @@ update_compile_order -fileset sources_1
 launch_runs synth_1 -jobs 6
 wait_on_run synth_1
 if {[get_property PROGRESS [get_runs synth_1]] != "100%"} {
-    error "AI-ORU Synthesis failed!"
+    error "AI-ORU v2.0 Synthesis failed!"
 }
 
 launch_runs impl_1 -to_step write_bitstream -jobs 6
 wait_on_run impl_1
 if {[get_property PROGRESS [get_runs impl_1]] != "100%"} {
-    error "AI-ORU Implementation / Bitstream failed!"
+    error "AI-ORU v2.0 Implementation / Bitstream failed!"
 }
 
 open_run impl_1
@@ -161,4 +186,4 @@ write_hw_platform -fixed -include_bit -force -file "$export_dir/ai_oru_7p2x_zu3.
 
 close_project
 file delete -force $build_dir
-puts "\[VIVADO-AI-ORU\] Build complete & temp build folder purged! Exports at $export_dir"
+puts "\[VIVADO-AI-ORU-V2\] Build complete & temp build folder purged! Exports at $export_dir"
