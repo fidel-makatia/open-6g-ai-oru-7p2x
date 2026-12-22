@@ -1,22 +1,25 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Fidel Makatia
 # SPDX-License-Identifier: Apache-2.0
 """
-Photorealistic 1920x1080 Blender 5.2 Cycles RTX OptiX Flagship Cover Render:
-  - 4-Layer Precision Exploded 7.80 GHz FR3 O-RU Assembly:
-      1. CNC Die-Cast Finned Anodized Aluminum O-RU Heatsink Enclosure + Dual SFP28 Cages
-      2. Real Digital AUP-ZU3 (AMD Zynq UltraScale+ XCZU3EG) FPGA Digital Low-PHY & DPD Board
-      3. Quad-Channel GaN-on-SiC RF Power Amplifier & Shielded Front-End Module + Gold SMP Bullets
-      4. Ansys HFSS 7.80 GHz 8-Port (2x2 Dual-Pol 4T4R) Rogers RO4350B Patch Array + Cutaway Radome
-  - Curved Optical Split-7.2x eCPRI Single-Mode Fiber Conduit with Luminous Data Pulses
-  - Edge AI-RAN GPU Neural O-DU Server Chassis (NVIDIA RTX / Aerial + Sionna Blades)
-  - Futuristic Urban/Industrial 6G Deployment Background in True Optical Depth-of-Field (f/3.2)
-  - Pure NVIDIA GeForce RTX 4070 OptiX GPU Execution (CPU disabled, < 1.5 GB VRAM)
+Hyper-Photorealistic 1920x1080 Blender 5.2 Cycles RTX OptiX 3D Hardware Product Render of Open-6G AI-O-RU:
+  - Left: Complete Sealed Outdoor Commercial 7.80 GHz Open-6G AI-O-RU Pole-Mounted Unit
+          (Sculpted ASA Radome + Anodized Nameplate, Die-Cast Finned Heatsink Chassis, Stainless Hoisting Handles,
+           Dual IP67 25G SFP28 Optical Glands + Armored SMF Fibers, -48V DC Bayonet, 4.3-10 RF Cal Ports)
+  - Center-Right: Zero-Occlusion (-58 deg, Delta_X > W_proj) 4-Layer Precision Exploded O-RU Hardware Stack:
+          1. Ansys HFSS 7.80 GHz 2x2 Dual-Pol (8-Port 4T4R) Rogers RO4350B Array + 80+ Gold Stitching Vias
+          2. CNC Billet Aluminum 4-Cavity GaN-on-SiC RF PA Tray (4x Copper-Flanged Alumina GaN PAs + DPD Couplers + 8x Gold SMPs)
+          3. Real Digital AUP-ZU3 (AMD Zynq UltraScale+ XCZU3EG) Digital Low-PHY PCB (Nickel IHS, Skived Copper Heatsink,
+             4x LPDDR4 DRAMs, Alloy Buck Inductors, Samtec Mezzanine, 120+ Instanced 0402 MLCCs)
+          4. Die-Cast Powder-Coated & CNC-Milled Finned Heatsink Enclosure + Viton IP67 Gasket + 16x M4 Cap Screws
+  - Real 360-degree `studio.exr` HDRI IBL reflections + procedural micro-grain & anisotropic brushed-CNC shaders
+  - Strictly NVIDIA GeForce RTX 4070 OptiX GPU-only (`CPU` disabled, `memory_cache_limit = 512`)
 """
 
 from __future__ import annotations
 
 import argparse
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -24,12 +27,15 @@ import bpy
 import mathutils
 
 
+BLENDER_WORLD_DIR = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\5.2\datafiles\studiolights\world")
+
+
 def parse_args() -> argparse.Namespace:
     argv = sys.argv
     argv = argv[argv.index("--") + 1 :] if "--" in argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=str, required=True)
-    ap.add_argument("--samples", type=int, default=256)
+    ap.add_argument("--samples", type=int, default=384)
     return ap.parse_args(argv)
 
 
@@ -57,13 +63,13 @@ def configure_optix_gpu_only(samples: int) -> None:
     scene.cycles.device = "GPU"
     scene.cycles.samples = samples
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.015
+    scene.cycles.adaptive_threshold = 0.01
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = "OPTIX"
-    scene.cycles.max_bounces = 6
-    scene.cycles.diffuse_bounces = 2
-    scene.cycles.glossy_bounces = 4
-    scene.cycles.transmission_bounces = 4
+    scene.cycles.max_bounces = 8
+    scene.cycles.diffuse_bounces = 3
+    scene.cycles.glossy_bounces = 6
+    scene.cycles.transmission_bounces = 6
     scene.cycles.transparent_max_bounces = 4
     scene.cycles.use_auto_tile = False
 
@@ -80,56 +86,147 @@ def configure_optix_gpu_only(samples: int) -> None:
         scene.view_settings.look = "AgX - Medium High Contrast"
     except Exception:
         scene.view_settings.view_transform = "Filmic"
-    scene.view_settings.exposure = -0.15
+    scene.view_settings.exposure = 0.08
 
 
-def make_mat(
+def make_pbr_mat(
     name: str,
     color: tuple[float, float, float, float],
     *,
-    roughness: float = 0.35,
+    roughness: float = 0.30,
     metallic: float = 0.0,
+    coat: float = 0.0,
+    noise_scale: float = 0.0,
+    noise_stretch: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    bump_dist: float = 0.0006,
+    rough_var: float = 0.05,
     emission: tuple[float, float, float, float] | None = None,
     emission_strength: float = 0.0,
-    transmission: float = 0.0,
-    ior: float = 1.48,
 ) -> bpy.types.Material:
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = color
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
-    if "IOR" in bsdf.inputs:
-        bsdf.inputs["IOR"].default_value = ior
-    if transmission > 0.0 and "Transmission Weight" in bsdf.inputs:
-        bsdf.inputs["Transmission Weight"].default_value = transmission
+    if coat > 0.0 and "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = coat
+        bsdf.inputs["Coat Roughness"].default_value = 0.12
     if emission is not None and emission_strength > 0.0:
         bsdf.inputs["Emission Color"].default_value = emission
         bsdf.inputs["Emission Strength"].default_value = emission_strength
+
+    if noise_scale > 0.0:
+        tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+        mapping = nt.nodes.new("ShaderNodeMapping")
+        mapping.inputs["Scale"].default_value = noise_stretch
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = noise_scale
+        noise.inputs["Detail"].default_value = 8.0
+        noise.inputs["Roughness"].default_value = 0.65
+
+        ramp = nt.nodes.new("ShaderNodeMapRange")
+        ramp.inputs["To Min"].default_value = max(0.03, roughness - rough_var)
+        ramp.inputs["To Max"].default_value = min(0.95, roughness + rough_var)
+
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.28
+        bump.inputs["Distance"].default_value = bump_dist
+
+        nt.links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
+        nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+        nt.links.new(noise.outputs["Fac"], ramp.inputs["Value"])
+        nt.links.new(ramp.outputs["Result"], bsdf.inputs["Roughness"])
+        nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
     return mat
+
+
+def setup_hdri_and_studio_lights() -> None:
+    world = bpy.data.worlds.new("PhotorealHDRIWorld")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    mix_sh = nt.nodes.new("ShaderNodeMixShader")
+    lp = nt.nodes.new("ShaderNodeLightPath")
+
+    bg_cam = nt.nodes.new("ShaderNodeBackground")
+    bg_cam.inputs["Color"].default_value = (0.013, 0.018, 0.027, 1.0)
+    bg_cam.inputs["Strength"].default_value = 0.85
+
+    bg_refl = nt.nodes.new("ShaderNodeBackground")
+    bg_refl.inputs["Strength"].default_value = 1.45
+
+    studio_exr = BLENDER_WORLD_DIR / "studio.exr"
+    city_exr = BLENDER_WORLD_DIR / "city.exr"
+    exr_to_use = studio_exr if studio_exr.exists() else (city_exr if city_exr.exists() else None)
+
+    if exr_to_use is not None:
+        tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+        mapping = nt.nodes.new("ShaderNodeMapping")
+        mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(32.0))
+        env_tex = nt.nodes.new("ShaderNodeTexEnvironment")
+        env_tex.image = bpy.data.images.load(str(exr_to_use))
+        nt.links.new(tex_coord.outputs["Generated"], mapping.inputs["Vector"])
+        nt.links.new(mapping.outputs["Vector"], env_tex.inputs["Vector"])
+        nt.links.new(env_tex.outputs["Color"], bg_refl.inputs["Color"])
+        print(f"[HDRI-IBL] Loaded real 360 EXR environment: {exr_to_use}", flush=True)
+    else:
+        bg_refl.inputs["Color"].default_value = (0.55, 0.62, 0.72, 1.0)
+
+    nt.links.new(lp.outputs["Is Camera Ray"], mix_sh.inputs["Fac"])
+    nt.links.new(bg_refl.outputs["Background"], mix_sh.inputs[1])
+    nt.links.new(bg_cam.outputs["Background"], mix_sh.inputs[2])
+    nt.links.new(mix_sh.outputs["Shader"], out.inputs["Surface"])
+
+    studio_lights = [
+        # Broad frontal-left softbox illuminating both assembled radome & angled exploded faces
+        ("MainFrontLeftSoftbox", (-2.65, -3.45, 2.55), 340.0, 2.8, (1.0, 0.98, 0.95), (0.0, 0.1, 0.88)),
+        # Crisp key softbox from front-right illuminating XCZU3EG PCB, GaN cavities & CNC chassis
+        ("RightDetailKey", (2.85, -3.15, 2.35), 290.0, 2.5, (0.93, 0.97, 1.0), (0.45, 0.15, 0.88)),
+        # Overhead hair/rim light catching top stainless handles, copper fins, and heatsink ribs
+        ("OverheadSpecRim", (0.10, 1.85, 3.35), 360.0, 3.0, (0.85, 0.93, 1.0), (0.0, 0.15, 0.90)),
+        # Low bulkhead fill revealing SFP28 glands, gold RF calibration pins & Viton gasket
+        ("UnderBulkheadFill", (0.15, -2.85, 0.25), 95.0, 1.8, (0.86, 0.94, 1.0), (0.0, 0.15, 0.42)),
+    ]
+    for nm, loc, energy, sz, col, target in studio_lights:
+        bpy.ops.object.light_add(type="AREA", location=loc)
+        lt = bpy.context.active_object
+        lt.name = nm
+        lt.data.energy = energy
+        lt.data.size = sz
+        lt.data.color = col
+        dvec = mathutils.Vector(target) - mathutils.Vector(loc)
+        lt.rotation_euler = dvec.to_track_quat("-Z", "Y").to_euler()
 
 
 def add_box(
     name: str,
     loc: tuple[float, float, float],
-    scale: tuple[float, float, float],
+    dims: tuple[float, float, float],
     mat: bpy.types.Material,
     *,
     parent: bpy.types.Object | None = None,
-    bevel: float = 0.0,
+    bevel: float = 0.004,
+    bevel_segs: int = 3,
     rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc, rotation=rot)
     obj = bpy.context.active_object
     obj.name = name
-    obj.scale = scale
+    obj.scale = dims
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     obj.data.materials.append(mat)
     if bevel > 0.0:
         bev = obj.modifiers.new(name="Bevel", type="BEVEL")
         bev.width = bevel
-        bev.segments = 3
+        bev.segments = bevel_segs
+        bev.limit_method = "ANGLE"
         for p in obj.data.polygons:
             p.use_smooth = True
     if parent is not None:
@@ -146,12 +243,18 @@ def add_cyl(
     *,
     rot: tuple[float, float, float] = (0.0, 0.0, 0.0),
     parent: bpy.types.Object | None = None,
-    verts: int = 36,
+    verts: int = 40,
+    bevel: float = 0.0012,
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=radius, depth=depth, location=loc, rotation=rot)
     obj = bpy.context.active_object
     obj.name = name
     obj.data.materials.append(mat)
+    if bevel > 0.0:
+        bev = obj.modifiers.new(name="Bevel", type="BEVEL")
+        bev.width = bevel
+        bev.segments = 2
+        bev.limit_method = "ANGLE"
     for p in obj.data.polygons:
         p.use_smooth = True
     if parent is not None:
@@ -159,297 +262,500 @@ def add_cyl(
     return obj
 
 
-def add_bezier_cable(
+def instance_obj(
+    proto: bpy.types.Object,
+    name: str,
+    loc: tuple[float, float, float],
+    *,
+    rot: tuple[float, float, float] | None = None,
+    scale: tuple[float, float, float] | None = None,
+    parent: bpy.types.Object | None = None,
+) -> bpy.types.Object:
+    inst = bpy.data.objects.new(name, proto.data)
+    inst.location = loc
+    inst.rotation_euler = rot if rot is not None else proto.rotation_euler.copy()
+    if scale is not None:
+        inst.scale = scale
+    bpy.context.collection.objects.link(inst)
+    if parent is not None:
+        inst.parent = parent
+    return inst
+
+
+def add_cable(
     name: str,
     pts: list[tuple[float, float, float]],
     radius: float,
     mat: bpy.types.Material,
+    *,
+    parent: bpy.types.Object | None = None,
 ) -> bpy.types.Object:
-    curve_data = bpy.data.curves.new(name=f"{name}_Curve", type="CURVE")
-    curve_data.dimensions = "3D"
-    curve_data.resolution_u = 28
-    curve_data.bevel_depth = radius
-    curve_data.bevel_resolution = 10
-
-    spline = curve_data.splines.new("CATMULL_ROM" if hasattr(curve_data.splines, "CATMULL_ROM") else "NURBS")
-    spline.points.add(len(pts) - 1)
+    cd = bpy.data.curves.new(name=f"{name}_Curve", type="CURVE")
+    cd.dimensions = "3D"
+    cd.resolution_u = 28
+    cd.bevel_depth = radius
+    cd.bevel_resolution = 10
+    sp = cd.splines.new("NURBS")
+    sp.points.add(len(pts) - 1)
     for i, (x, y, z) in enumerate(pts):
-        spline.points[i].co = (x, y, z, 1.0)
-    spline.use_endpoint_u = True
-
-    obj = bpy.data.objects.new(name, curve_data)
+        sp.points[i].co = (x, y, z, 1.0)
+    sp.use_endpoint_u = True
+    obj = bpy.data.objects.new(name, cd)
     bpy.context.collection.objects.link(obj)
     obj.data.materials.append(mat)
+    if parent is not None:
+        obj.parent = parent
     return obj
 
 
-def build_flagship_scene() -> None:
+def add_3d_label(
+    name: str,
+    text: str,
+    loc: tuple[float, float, float],
+    size: float,
+    extrude: float,
+    mat: bpy.types.Material,
+    *,
+    rot: tuple[float, float, float] = (math.radians(90.0), 0.0, 0.0),
+    parent: bpy.types.Object | None = None,
+) -> bpy.types.Object:
+    bpy.ops.object.text_add(location=loc, rotation=rot)
+    tobj = bpy.context.active_object
+    tobj.name = name
+    tobj.data.body = text
+    tobj.data.size = size
+    tobj.data.extrude = extrude
+    tobj.data.bevel_depth = extrude * 0.25
+    tobj.data.align_x = "CENTER"
+    tobj.data.align_y = "CENTER"
+    tobj.data.materials.append(mat)
+    if parent is not None:
+        tobj.parent = parent
+    return tobj
+
+
+def build_chassis_and_bulkhead(
+    prefix: str,
+    parent: bpy.types.Object,
+    y_housing: float,
+    mats: dict[str, bpy.types.Material],
+    protos: dict[str, bpy.types.Object],
+    *,
+    attach_cables: bool = True,
+) -> None:
+    add_box(f"{prefix}_DieCastBody", (0.0, y_housing, 0.0), (0.86, 0.13, 1.00), mats["diecast"], parent=parent, bevel=0.022, bevel_segs=4)
+    add_box(f"{prefix}_CNCFlange", (0.0, y_housing - 0.068, 0.0), (0.83, 0.018, 0.97), mats["cnc"], parent=parent, bevel=0.006)
+    add_box(f"{prefix}_VitonGasket", (0.0, y_housing - 0.077, 0.0), (0.79, 0.005, 0.93), mats["gasket"], parent=parent, bevel=0.002)
+    add_box(f"{prefix}_InnerPocket", (0.0, y_housing - 0.060, 0.0), (0.75, 0.036, 0.89), mats["diecast"], parent=parent, bevel=0.008)
+
+    flange_screws = (
+        [(x, 0.465) for x in (-0.38, -0.19, 0.0, 0.19, 0.38)]
+        + [(x, -0.465) for x in (-0.38, -0.19, 0.0, 0.19, 0.38)]
+        + [(-0.395, z) for z in (-0.23, 0.0, 0.23)]
+        + [(0.395, z) for z in (-0.23, 0.0, 0.23)]
+    )
+    for si, (sx, sz) in enumerate(flange_screws):
+        instance_obj(protos["screw"], f"{prefix}_FlangeScrew_{si}", (sx, y_housing - 0.080, sz), parent=parent)
+
+    # Rear convection heatsink fins + side ribs
+    for fi in range(-11, 12):
+        fin_h = 0.13 if abs(fi) < 9 else 0.09
+        add_box(
+            f"{prefix}_RearFin_{fi}",
+            (fi * 0.034, y_housing + 0.065 + fin_h * 0.5, 0.0),
+            (0.011, fin_h, 0.94),
+            mats["diecast"] if fi % 2 == 0 else mats["cnc"],
+            parent=parent,
+            bevel=0.0025,
+        )
+    for sfi in range(-8, 9):
+        for side_sgn in (-1.0, 1.0):
+            add_box(
+                f"{prefix}_SideRib_{side_sgn}_{sfi}",
+                (side_sgn * 0.442, y_housing + 0.01, sfi * 0.052),
+                (0.030, 0.10, 0.014),
+                mats["diecast"],
+                parent=parent,
+                bevel=0.003,
+            )
+
+    # Top solar shield + dual stainless hoisting handles
+    add_box(f"{prefix}_SolarShield", (0.0, y_housing + 0.01, 0.512), (0.87, 0.17, 0.022), mats["diecast"], parent=parent, bevel=0.006)
+    for hx in (-0.26, 0.26):
+        add_cyl(f"{prefix}_HandleL_{hx}", (hx - 0.052, y_housing + 0.02, 0.552), 0.010, 0.070, mats["stainless"], parent=parent)
+        add_cyl(f"{prefix}_HandleR_{hx}", (hx + 0.052, y_housing + 0.02, 0.552), 0.010, 0.070, mats["stainless"], parent=parent)
+        add_cyl(f"{prefix}_HandleBar_{hx}", (hx, y_housing + 0.02, 0.586), 0.010, 0.124, mats["stainless"], rot=(0.0, math.radians(90.0), 0.0), parent=parent)
+
+    # Heavy-duty rear pole-mount clamp + galvanized mast column (parented so alignment is 100% locked!)
+    mast_y_local = y_housing + 0.29
+    add_cyl(f"{prefix}_MastPole", (0.0, mast_y_local, -0.06), 0.074, 1.66, mats["galv"], parent=parent, verts=44, bevel=0.002)
+    add_cyl(f"{prefix}_MastFlange", (0.0, mast_y_local, -0.875), 0.175, 0.028, mats["diecast"], parent=parent, verts=44, bevel=0.003)
+    for bz in (-0.23, 0.23):
+        add_box(f"{prefix}_ClampFront_{bz}", (0.0, y_housing + 0.19, bz), (0.38, 0.07, 0.060), mats["galv"], parent=parent, bevel=0.005)
+        add_box(f"{prefix}_ClampRear_{bz}", (0.0, mast_y_local + 0.085, bz), (0.38, 0.045, 0.060), mats["galv"], parent=parent, bevel=0.005)
+        for bx_rod in (-0.145, 0.145):
+            add_cyl(f"{prefix}_Stud_{bz}_{bx_rod}", (bx_rod, y_housing + 0.28, bz), 0.0085, 0.24, mats["stainless"], rot=(math.radians(90.0), 0.0, 0.0), parent=parent)
+            instance_obj(protos["nut"], f"{prefix}_Nut_{bz}_{bx_rod}", (bx_rod, mast_y_local + 0.115, bz), parent=parent)
+
+    # Bottom Industrial Telecom Bulkhead (Dual IP67 SFP28 Glands, -48V DC, 3x RF Cal Ports, Copper GND Lug, LEDs)
+    add_box(f"{prefix}_Bulkhead", (0.0, y_housing - 0.005, -0.512), (0.78, 0.11, 0.024), mats["cnc"], parent=parent, bevel=0.005)
+    for oi, ox in enumerate((-0.25, -0.11)):
+        add_cyl(f"{prefix}_SFP28Shell_{oi}", (ox, y_housing - 0.01, -0.552), 0.028, 0.070, mats["stainless"], parent=parent, verts=24)
+        add_cyl(f"{prefix}_SFP28Nut_{oi}", (ox, y_housing - 0.01, -0.592), 0.032, 0.030, mats["diecast"], parent=parent, verts=12)
+        add_cyl(f"{prefix}_SFP28Boot_{oi}", (ox, y_housing - 0.01, -0.638), 0.019, 0.080, mats["rubber"], parent=parent, verts=24)
+        if attach_cables:
+            # Parented directly in local coordinates starting INSIDE the strain boot (-0.64) -> zero floating tips!
+            add_cable(
+                f"{prefix}_FiberSMF_{oi}",
+                [
+                    (ox, y_housing - 0.01, -0.64),
+                    (ox, y_housing + 0.01, -0.76),
+                    (ox + 0.04, y_housing + 0.14, -0.87),
+                    (ox + 0.14, y_housing + 0.42, -0.88),
+                ],
+                0.0105,
+                mats["fiber"],
+                parent=parent,
+            )
+
+    add_cyl(f"{prefix}_DC48VShell", (0.03, y_housing - 0.01, -0.550), 0.032, 0.064, mats["stainless"], parent=parent, verts=32)
+    add_cyl(f"{prefix}_DC48VBoot", (0.03, y_housing - 0.01, -0.620), 0.023, 0.080, mats["rubber"], parent=parent, verts=24)
+    if attach_cables:
+        add_cable(
+            f"{prefix}_DC48VCable",
+            [
+                (0.03, y_housing - 0.01, -0.63),
+                (0.03, y_housing + 0.02, -0.76),
+                (0.08, y_housing + 0.16, -0.87),
+                (0.20, y_housing + 0.46, -0.88),
+            ],
+            0.014,
+            mats["rubber"],
+            parent=parent,
+        )
+
+    for cal_i, cal_x in enumerate((0.15, 0.22, 0.29)):
+        add_cyl(f"{prefix}_RFCal_{cal_i}", (cal_x, y_housing - 0.02, -0.542), 0.014, 0.042, mats["stainless"], parent=parent, verts=6)
+        add_cyl(f"{prefix}_RFCalPin_{cal_i}", (cal_x, y_housing - 0.02, -0.564), 0.0055, 0.014, mats["gold"], parent=parent, verts=18)
+    add_box(f"{prefix}_GndLug", (0.35, y_housing - 0.01, -0.545), (0.026, 0.013, 0.050), mats["copper"], parent=parent, bevel=0.002)
+    add_cyl(f"{prefix}_Breather", (-0.34, y_housing - 0.02, -0.536), 0.015, 0.022, mats["stainless"], parent=parent, verts=6)
+
+    for li, lx in enumerate((-0.33, -0.30, -0.27, -0.24)):
+        add_cyl(
+            f"{prefix}_LED_{li}",
+            (lx, y_housing - 0.066, -0.485),
+            0.0055,
+            0.008,
+            mats["led_grn"] if li < 2 else mats["led_cyn"],
+            rot=(math.radians(90.0), 0.0, 0.0),
+            parent=parent,
+            verts=16,
+        )
+
+
+def build_radome_cover(
+    prefix: str,
+    parent: bpy.types.Object,
+    y_radome: float,
+    mats: dict[str, bpy.types.Material],
+    protos: dict[str, bpy.types.Object],
+) -> None:
+    add_box(f"{prefix}_RadomeShell", (0.0, y_radome, 0.0), (0.83, 0.058, 0.97), mats["radome"], parent=parent, bevel=0.024, bevel_segs=5)
+    add_box(f"{prefix}_RadomeTrim", (0.0, y_radome + 0.022, 0.0), (0.85, 0.020, 0.99), mats["cnc"], parent=parent, bevel=0.007)
+    for rbi in (-0.25, 0.0, 0.25):
+        add_box(f"{prefix}_AeroRib_{rbi}", (rbi, y_radome - 0.030, 0.0), (0.022, 0.008, 0.80), mats["radome"], parent=parent, bevel=0.004)
+    add_box(f"{prefix}_Nameplate", (0.0, y_radome - 0.031, 0.31), (0.56, 0.006, 0.125), mats["diecast"], parent=parent, bevel=0.003)
+    add_3d_label(
+        f"{prefix}_NameplateText",
+        "OPEN-6G AI-O-RU\nO-RAN 7.2x  ·  7.80 GHz FR3",
+        (0.0, y_radome - 0.036, 0.31),
+        0.033,
+        0.0012,
+        mats["silk"],
+        parent=parent,
+    )
+    for rsi, (rsx, rsz) in enumerate([(-0.38, 0.45), (0.38, 0.45), (-0.38, -0.45), (0.38, -0.45), (-0.38, 0.0), (0.38, 0.0)]):
+        instance_obj(protos["screw"], f"{prefix}_RadomeScrew_{rsi}", (rsx, y_radome - 0.018, rsz), parent=parent)
+
+
+def build_dual_oru_showcase_scene() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    setup_hdri_and_studio_lights()
 
-    # 1. Cinematic Deep Twilight Gradient World & 3-Point Studio + Rim Lighting
-    world = bpy.data.worlds.new("HeroTwilight")
-    bpy.context.scene.world = world
-    world.use_nodes = True
-    nt = world.node_tree
-    nt.nodes.clear()
-    bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Color"].default_value = (0.012, 0.024, 0.048, 1.0)
-    bg.inputs["Strength"].default_value = 1.15
-    out = nt.nodes.new("ShaderNodeOutputWorld")
-    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    mats = {
+        "bench": make_pbr_mat(
+            "AnodizedOpticalBench", (0.022, 0.026, 0.033, 1.0),
+            roughness=0.25, metallic=0.84, noise_scale=90.0, noise_stretch=(8.0, 1.0, 1.0), bump_dist=0.00035,
+        ),
+        "diecast": make_pbr_mat(
+            "DieCastPowderAlu", (0.25, 0.28, 0.32, 1.0),
+            roughness=0.35, metallic=0.87, noise_scale=280.0, bump_dist=0.0007, rough_var=0.06,
+        ),
+        "cnc": make_pbr_mat(
+            "BrushedCNCAlu", (0.68, 0.72, 0.76, 1.0),
+            roughness=0.20, metallic=0.96, noise_scale=160.0, noise_stretch=(28.0, 1.0, 2.0), bump_dist=0.0004, rough_var=0.04,
+        ),
+        "galv": make_pbr_mat(
+            "GalvanizedSteel", (0.48, 0.51, 0.55, 1.0),
+            roughness=0.30, metallic=0.93, noise_scale=120.0, bump_dist=0.0006,
+        ),
+        "stainless": make_pbr_mat(
+            "TurnedStainless", (0.79, 0.82, 0.85, 1.0),
+            roughness=0.15, metallic=0.98, noise_scale=210.0, noise_stretch=(18.0, 18.0, 1.0), bump_dist=0.0003,
+        ),
+        "gasket": make_pbr_mat("VitonGasket", (0.03, 0.032, 0.036, 1.0), roughness=0.58, metallic=0.0),
+        "pcb_zu3": make_pbr_mat(
+            "AUP_ZU3_NavySolderMask", (0.014, 0.095, 0.22, 1.0),
+            roughness=0.23, metallic=0.08, coat=0.42, noise_scale=220.0, bump_dist=0.00025,
+        ),
+        "pcb_sub": make_pbr_mat("BGA_Substrate", (0.02, 0.20, 0.09, 1.0), roughness=0.28, coat=0.3),
+        "ihs": make_pbr_mat(
+            "XCZU3EG_NickelIHS", (0.67, 0.70, 0.74, 1.0),
+            roughness=0.18, metallic=0.96, noise_scale=190.0, noise_stretch=(24.0, 1.0, 1.0), bump_dist=0.00025,
+        ),
+        "epoxy": make_pbr_mat(
+            "MoldedICPackage", (0.035, 0.037, 0.042, 1.0),
+            roughness=0.36, metallic=0.04, noise_scale=340.0, bump_dist=0.0003,
+        ),
+        "copper": make_pbr_mat(
+            "SkivedCopper", (0.89, 0.46, 0.19, 1.0),
+            roughness=0.17, metallic=0.98, noise_scale=170.0, noise_stretch=(20.0, 1.0, 1.0), bump_dist=0.00035,
+        ),
+        "gold": make_pbr_mat("ENIG_HardGold", (0.98, 0.77, 0.19, 1.0), roughness=0.12, metallic=0.99),
+        "mlcc": make_pbr_mat("MLCC_Ceramic", (0.50, 0.32, 0.16, 1.0), roughness=0.32, metallic=0.05),
+        "alumina": make_pbr_mat("AluminaWhiteLid", (0.88, 0.87, 0.84, 1.0), roughness=0.25, metallic=0.04),
+        "rogers": make_pbr_mat(
+            "RogersRO4350B", (0.84, 0.82, 0.75, 1.0),
+            roughness=0.32, metallic=0.02, noise_scale=260.0, bump_dist=0.0003,
+        ),
+        "radome": make_pbr_mat(
+            "ASA_ArcticRadome", (0.76, 0.79, 0.83, 1.0),
+            roughness=0.30, metallic=0.04, coat=0.22, noise_scale=300.0, bump_dist=0.0004,
+        ),
+        "fiber": make_pbr_mat("ArmoredSMF", (0.02, 0.30, 0.72, 1.0), roughness=0.32, coat=0.25),
+        "rubber": make_pbr_mat("IP67_Boot", (0.03, 0.032, 0.035, 1.0), roughness=0.45),
+        "silk": make_pbr_mat("LaserSilkscreen", (0.90, 0.92, 0.95, 1.0), roughness=0.32),
+        "led_grn": make_pbr_mat("SyncLED", (0.08, 0.95, 0.32, 1.0), roughness=0.15, emission=(0.08, 0.95, 0.32, 1.0), emission_strength=4.5),
+        "led_cyn": make_pbr_mat("eCPRI_LED", (0.05, 0.74, 1.0, 1.0), roughness=0.15, emission=(0.05, 0.74, 1.0, 1.0), emission_strength=4.5),
+    }
 
-    lights = [
-        # Main cool-white studio key light on exploded O-RU front/right
-        ("HeroKey", (2.6, -3.4, 3.6), 420.0, 2.4, (0.88, 0.94, 1.0)),
-        # Warm rim/fill light on gold patches & copper heatsink edges
-        ("WarmRim", (-2.8, -1.5, 2.9), 260.0, 2.0, (1.0, 0.86, 0.68)),
-        # Cyan-emerald under-accent for optical fronthaul & FPGA PCB
-        ("CyanAccent", (0.9, -2.2, 0.55), 140.0, 1.6, (0.18, 0.88, 0.95)),
-        # NVIDIA-green rim accent over GPU Neural O-DU server rack
-        ("NvidiaRackKey", (2.9, 0.4, 2.8), 310.0, 2.2, (0.62, 1.0, 0.35)),
-        # Top specular hair light for CNC aluminum fins
-        ("TopSpec", (0.2, 0.4, 4.8), 340.0, 2.8, (0.92, 0.96, 1.0)),
-    ]
-    for lname, loc, energy, sz, col in lights:
-        bpy.ops.object.light_add(type="AREA", location=loc)
-        lt = bpy.context.active_object
-        lt.name = lname
-        lt.data.energy = energy
-        lt.data.size = sz
-        lt.data.color = col
-        # Aim light toward scene center
-        direction = mathutils.Vector((0.55, 0.45, 1.45)) - mathutils.Vector(loc)
-        lt.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    add_box("StudioOpticalBench", (0.0, 0.5, -0.04), (12.0, 10.0, 0.08), mats["bench"], bevel=0.0)
 
-    # 2. PBR Materials
-    m_floor = make_mat("DarkTechDeck", (0.022, 0.028, 0.038, 1.0), roughness=0.22, metallic=0.65)
-    m_alu_dark = make_mat("AnodizedAlu", (0.20, 0.23, 0.27, 1.0), roughness=0.24, metallic=0.93)
-    m_alu_bright = make_mat("CNCBrushedAlu", (0.62, 0.66, 0.71, 1.0), roughness=0.20, metallic=0.95)
-    m_steel = make_mat("StainlessGuide", (0.76, 0.79, 0.83, 1.0), roughness=0.15, metallic=0.97)
-    m_pcb_blue = make_mat("AUP_ZU3_SolderMask", (0.025, 0.13, 0.30, 1.0), roughness=0.28, metallic=0.15)
-    m_pcb_rf = make_mat("RF_GreenMask", (0.03, 0.20, 0.11, 1.0), roughness=0.30, metallic=0.15)
-    m_bga_lid = make_mat("XCZU3EG_NickelLid", (0.72, 0.75, 0.79, 1.0), roughness=0.18, metallic=0.95)
-    m_ic_black = make_mat("IC_Epoxy", (0.04, 0.045, 0.05, 1.0), roughness=0.38, metallic=0.08)
-    m_copper = make_mat("ElectroCopper", (0.90, 0.49, 0.20, 1.0), roughness=0.17, metallic=0.97)
-    m_gold = make_mat("ENIG_Gold", (0.99, 0.78, 0.20, 1.0), roughness=0.13, metallic=0.99)
-    m_rogers = make_mat("RogersRO4350B", (0.83, 0.81, 0.73, 1.0), roughness=0.34, metallic=0.04)
-    m_radome = make_mat("CutawayRadome", (0.82, 0.88, 0.95, 1.0), roughness=0.10, metallic=0.0, transmission=0.72, ior=1.52)
-    m_led_grn = make_mat("EmeraldLED", (0.06, 0.92, 0.35, 1.0), roughness=0.15, emission=(0.06, 0.95, 0.35, 1.0), emission_strength=6.0)
-    m_led_cyn = make_mat("CyanOptical", (0.02, 0.68, 0.98, 1.0), roughness=0.12, emission=(0.02, 0.72, 1.0, 1.0), emission_strength=4.8)
-    m_gan_glow = make_mat("GaNDieAccent", (0.05, 0.82, 0.58, 1.0), roughness=0.18, metallic=0.5, emission=(0.04, 0.85, 0.60, 1.0), emission_strength=4.2)
-    m_nv_green = make_mat("NvidiaGreen", (0.38, 0.72, 0.0, 1.0), roughness=0.20, emission=(0.42, 0.82, 0.02, 1.0), emission_strength=5.2)
-    m_obsidian = make_mat("ServerObsidian", (0.045, 0.05, 0.06, 1.0), roughness=0.26, metallic=0.84)
+    protos = {
+        "screw": add_cyl("Proto_M4Screw", (0.0, 0.0, -5.0), 0.010, 0.014, mats["stainless"], rot=(math.radians(90.0), 0.0, 0.0), verts=20, bevel=0.001),
+        "nut": add_cyl("Proto_HexNut", (0.1, 0.0, -5.0), 0.016, 0.015, mats["stainless"], rot=(math.radians(90.0), 0.0, 0.0), verts=6, bevel=0.0012),
+        "mlcc": add_box("Proto_0402", (0.2, 0.0, -5.0), (0.012, 0.007, 0.007), mats["mlcc"], bevel=0.001, bevel_segs=2),
+        "via": add_cyl("Proto_GoldVia", (0.3, 0.0, -5.0), 0.0042, 0.018, mats["gold"], rot=(math.radians(90.0), 0.0, 0.0), verts=14, bevel=0.0004),
+    }
 
-    # Reflective studio/rooftop deck
-    add_box("RooftopDeck", (0.8, 12.0, -0.06), (48.0, 56.0, 0.12), m_floor)
-
-    # -------------------------------------------------------------------------
-    # 3. Exploded 4-Layer 7.80 GHz Open-6G AI-O-RU Assembly (Hero Left-Center)
-    # -------------------------------------------------------------------------
+    # =========================================================================
+    # UNIT A (LEFT): Complete Sealed Outdoor Commercial Open-6G AI-O-RU on Mast
+    # =========================================================================
     bpy.ops.object.empty_add(
         type="PLAIN_AXES",
-        location=(-0.55, 0.25, 1.36),
-        rotation=(math.radians(7.0), math.radians(-5.0), math.radians(-46.0)),
+        location=(-1.28, 0.24, 0.89),
+        rotation=(0.0, 0.0, math.radians(24.0)),
     )
-    oru_root = bpy.context.active_object
-    oru_root.name = "Exploded_ORU_Root"
+    oru_sealed = bpy.context.active_object
+    oru_sealed.name = "Sealed_Commercial_ORU"
 
-    # Wide exploded Y offsets along assembly axis so all 4 layers (Array, GaN RF, XCZU3EG FPGA, Heatsink) are 100% visible!
-    y_heatsink = 0.84
-    y_fpga     = 0.28
-    y_rf_pa    = -0.28
-    y_antenna  = -0.84
-    y_radome   = -1.08
+    build_chassis_and_bulkhead("Sealed", oru_sealed, 0.0, mats, protos, attach_cables=True)
+    build_radome_cover("Sealed", oru_sealed, -0.102, mats, protos)
 
-    # 4 Stainless Alignment Guide Rails + Standoff Collars connecting the exploded stack
-    for gx, gz in [(-0.46, 0.46), (0.46, 0.46), (-0.46, -0.46), (0.46, -0.46)]:
+    # =========================================================================
+    # UNIT B (CENTER-RIGHT): Zero-Occlusion (-58 deg) 4-Layer Precision Exploded O-RU
+    # At -58 deg around Z, Delta_y = 0.50 m -> Delta_X = 0.424 m > W_proj = 0.371 m,
+    # guaranteeing 100% unobstructed visibility of ALL FOUR internal layers!
+    # =========================================================================
+    bpy.ops.object.empty_add(
+        type="PLAIN_AXES",
+        location=(0.56, 0.22, 0.89),
+        rotation=(0.0, 0.0, math.radians(-58.0)),
+    )
+    oru_exp = bpy.context.active_object
+    oru_exp.name = "Exploded_4Layer_ORU"
+
+    y_housing = 0.76
+    y_fpga    = 0.26
+    y_rf_tray = -0.24
+    y_array   = -0.74
+
+    # 4 Turned Stainless Alignment Guide Dowels connecting the 4-layer stack
+    for gi, (gx, gz) in enumerate([(-0.37, 0.44), (0.37, 0.44), (-0.37, -0.44), (0.37, -0.44)]):
         add_cyl(
-            f"ExplodeRail_{gx}_{gz}",
-            (gx, (y_heatsink + y_antenna) * 0.5, gz),
-            0.009,
-            abs(y_heatsink - y_antenna) + 0.06,
-            m_steel,
+            f"GuideDowel_{gi}",
+            (gx, (y_housing + y_array) * 0.5 - 0.02, gz),
+            0.007,
+            (y_housing - y_array) + 0.08,
+            mats["stainless"],
             rot=(math.radians(90.0), 0.0, 0.0),
-            parent=oru_root,
+            parent=oru_exp,
+            verts=26,
         )
-        add_cyl(f"HexNut_{gx}_{gz}", (gx, y_antenna - 0.025, gz), 0.020, 0.024, m_gold, rot=(math.radians(90.0), 0.0, 0.0), parent=oru_root, verts=6)
+        instance_obj(protos["nut"], f"DowelCapNut_{gi}", (gx, y_array - 0.024, gz), parent=oru_exp)
 
-    # LAYER 1 (Rear): CNC Finned Aluminum O-RU Heatsink Housing + Dual SFP28 Cages
-    add_box("ORU_RearHousing", (0.0, y_heatsink, 0.0), (1.06, 0.11, 1.06), m_alu_dark, parent=oru_root, bevel=0.018)
-    add_box("ORU_InnerCavityRim", (0.0, y_heatsink - 0.055, 0.0), (0.98, 0.04, 0.98), m_alu_bright, parent=oru_root, bevel=0.008)
-    for fi in range(-9, 10):
-        add_box(f"HeatsinkFin_{fi}", (fi * 0.052, y_heatsink + 0.10, 0.0), (0.015, 0.12, 1.00), m_alu_bright, parent=oru_root, bevel=0.002)
-    # Bottom Dual 25G SFP28 Optical Transceiver Ports & Weatherproof Gland
-    for si, sx in enumerate([-0.16, 0.04]):
-        add_box(f"SFP28_Housing_{si}", (sx, y_heatsink - 0.02, -0.56), (0.11, 0.14, 0.10), m_steel, parent=oru_root, bevel=0.004)
-        add_cyl(f"SFP28_Boot_{si}", (sx, y_heatsink - 0.02, -0.64), 0.024, 0.10, m_led_cyn, parent=oru_root)
+    # Layer 4 (Rear of exploded stack): Die-Cast Finned Heatsink Chassis + Mast + Bulkhead
+    build_chassis_and_bulkhead("Exploded", oru_exp, y_housing, mats, protos, attach_cables=True)
 
-    # LAYER 2 (Mid-Rear): Real Digital AUP-ZU3 (AMD Zynq UltraScale+ XCZU3EG) Digital FPGA Board
-    add_box("AUP_ZU3_PCB", (0.0, y_fpga, 0.0), (0.92, 0.028, 0.92), m_pcb_blue, parent=oru_root, bevel=0.006)
-    # Gold edge ground ring on PCB
-    for ex, ez, sx, sz in [(0.0, 0.445, 0.88, 0.018), (0.0, -0.445, 0.88, 0.018), (-0.445, 0.0, 0.018, 0.88), (0.445, 0.0, 0.018, 0.88)]:
-        add_box(f"PCB_GoldRim_{ex}_{ez}", (ex, y_fpga - 0.015, ez), (sx, 0.004, sz), m_gold, parent=oru_root)
-    # Central XCZU3EG MPSoC Package + Substrate + Brushed Nickel Lid + Copper Finned Heatsink Cutaway
-    add_box("XCZU3EG_Sub", (0.0, y_fpga - 0.022, 0.02), (0.28, 0.016, 0.28), m_pcb_rf, parent=oru_root, bevel=0.003)
-    add_box("XCZU3EG_Lid", (0.0, y_fpga - 0.036, 0.02), (0.22, 0.018, 0.22), m_bga_lid, parent=oru_root, bevel=0.004)
-    for cf in range(-4, 5):
-        add_box(f"FPGA_CuFin_{cf}", (cf * 0.022, y_fpga - 0.056, 0.02), (0.008, 0.028, 0.20), m_copper, parent=oru_root)
-    # 4 LPDDR4 Memory Dies + PMIC Inductors + Copper Microstrip Bus + Status LEDs
-    for di, (dx, dz) in enumerate([(-0.26, 0.18), (-0.26, 0.02), (-0.26, -0.14), (0.26, 0.10)]):
-        add_box(f"DRAM_{di}", (dx, y_fpga - 0.024, dz), (0.11, 0.016, 0.08), m_ic_black, parent=oru_root, bevel=0.002)
-    for li in range(5):
-        add_box(f"PMIC_Choke_{li}", (0.26, y_fpga - 0.026, -0.06 - li * 0.065), (0.065, 0.024, 0.05), m_alu_dark, parent=oru_root, bevel=0.003)
-        add_box(f"ZU3_LED_{li}", (0.38, y_fpga - 0.022, 0.28 - li * 0.055), (0.024, 0.014, 0.024), m_led_grn if li < 4 else m_led_cyn, parent=oru_root)
-    for ti in range(-6, 7):
-        add_box(f"CuTrace_{ti}", (ti * 0.024, y_fpga - 0.016, -0.26), (0.006, 0.003, 0.30), m_gold, parent=oru_root)
+    # Layer 3: Real Digital AUP-ZU3 (AMD Zynq UltraScale+ XCZU3EG) Digital Baseband & Low-PHY PCB
+    add_box("AUP_ZU3_PCB", (0.0, y_fpga, 0.0), (0.70, 0.018, 0.84), mats["pcb_zu3"], parent=oru_exp, bevel=0.003)
+    for gx, gz, sx, sz in [(0.0, 0.408, 0.67, 0.014), (0.0, -0.408, 0.67, 0.014), (-0.338, 0.0, 0.014, 0.81), (0.338, 0.0, 0.014, 0.81)]:
+        add_box(f"ZU3_GoldRim_{gx}_{gz}", (gx, y_fpga - 0.0095, gz), (sx, 0.002, sz), mats["gold"], parent=oru_exp, bevel=0.0005)
 
-    # LAYER 3 (Mid-Front): Quad-Channel 7.80 GHz GaN PA & RF Transceiver Module
-    add_box("RF_CarrierPlate", (0.0, y_rf_pa, 0.0), (0.88, 0.032, 0.88), m_alu_bright, parent=oru_root, bevel=0.006)
-    add_box("RF_PCB", (0.0, y_rf_pa - 0.022, 0.0), (0.82, 0.016, 0.82), m_pcb_rf, parent=oru_root, bevel=0.004)
-    for qi, (qx, qz) in enumerate([(-0.21, 0.21), (0.21, 0.21), (-0.21, -0.21), (0.21, -0.21)]):
-        # Milled Nickel-Silver EMI Shield Cavity Frame +Glowing GaN-on-SiC PA Die on Copper Spreader
-        add_box(f"PA_ShieldRim_{qi}", (qx, y_rf_pa - 0.045, qz), (0.30, 0.034, 0.30), m_steel, parent=oru_root, bevel=0.005)
-        add_box(f"PA_CuFlange_{qi}", (qx, y_rf_pa - 0.056, qz), (0.18, 0.018, 0.14), m_copper, parent=oru_root, bevel=0.003)
-        add_box(f"GaN_MMIC_Die_{qi}", (qx, y_rf_pa - 0.068, qz), (0.085, 0.012, 0.065), m_gan_glow, parent=oru_root, bevel=0.002)
-        # Dual H/V Gold SMP Blind-Mate RF Coax Bullets projecting forward into the RO4350B Antenna Array
-        add_cyl(f"SMP_H_{qi}", (qx + 0.075, y_rf_pa - 0.095, qz), 0.018, 0.085, m_gold, rot=(math.radians(90.0), 0.0, 0.0), parent=oru_root)
-        add_cyl(f"SMP_V_{qi}", (qx, y_rf_pa - 0.095, qz + 0.075), 0.018, 0.085, m_gold, rot=(math.radians(90.0), 0.0, 0.0), parent=oru_root)
+    fpga_x, fpga_z = -0.02, 0.05
+    add_box("XCZU3EG_Sub", (fpga_x, y_fpga - 0.014, fpga_z), (0.21, 0.010, 0.21), mats["pcb_sub"], parent=oru_exp, bevel=0.002)
+    add_box("XCZU3EG_IHS", (fpga_x, y_fpga - 0.023, fpga_z), (0.17, 0.010, 0.17), mats["ihs"], parent=oru_exp, bevel=0.003)
+    add_3d_label(
+        "XCZU3EG_Mark",
+        "AMD ZYNQ\nULTRASCALE+\nXCZU3EG",
+        (fpga_x, y_fpga - 0.029, fpga_z - 0.03),
+        0.021,
+        0.0006,
+        mats["diecast"],
+        parent=oru_exp,
+    )
+    add_box("ZU3_CuBase", (fpga_x, y_fpga - 0.031, fpga_z + 0.050), (0.18, 0.006, 0.090), mats["copper"], parent=oru_exp, bevel=0.0015)
+    for cfi in range(-8, 9):
+        add_box(
+            f"ZU3_CuFin_{cfi}",
+            (fpga_x + cfi * 0.010, y_fpga - 0.046, fpga_z + 0.050),
+            (0.0032, 0.026, 0.088),
+            mats["copper"],
+            parent=oru_exp,
+            bevel=0.0006,
+        )
 
-    # LAYER 4 (Front): Ansys HFSS 7.80 GHz 2x2 Dual-Pol (8-Port 4T4R) Rogers RO4350B Array + Cutaway Radome
-    add_box("RO4350B_GroundBack", (0.0, y_antenna + 0.014, 0.0), (0.86, 0.006, 0.86), m_copper, parent=oru_root)
-    add_box("RO4350B_Substrate", (0.0, y_antenna, 0.0), (0.86, 0.024, 0.86), m_rogers, parent=oru_root, bevel=0.004)
-    for ri, pz in enumerate([-0.21, 0.21]):
-        for ci, px in enumerate([-0.21, 0.21]):
-            add_box(f"HFSS_Patch_{ri}_{ci}", (px, y_antenna - 0.016, pz), (0.25, 0.008, 0.25), m_copper, parent=oru_root, bevel=0.002)
-            # Tuning corner chamfers / dual-pol feed pins + microstrip matching stubs
-            add_cyl(f"FeedPinH_{ri}_{ci}", (px + 0.075, y_antenna - 0.022, pz), 0.014, 0.016, m_gold, rot=(math.radians(90.0), 0.0, 0.0), parent=oru_root)
-            add_cyl(f"FeedPinV_{ri}_{ci}", (px, y_antenna - 0.022, pz + 0.075), 0.014, 0.016, m_gold, rot=(math.radians(90.0), 0.0, 0.0), parent=oru_root)
-            add_box(f"StubH_{ri}_{ci}", (px + 0.145, y_antenna - 0.015, pz), (0.055, 0.005, 0.018), m_gold, parent=oru_root)
-            add_box(f"StubV_{ri}_{ci}", (px, y_antenna - 0.015, pz + 0.145), (0.018, 0.005, 0.055), m_gold, parent=oru_root)
+    for di, (dx, dz) in enumerate([(-0.21, 0.14), (-0.21, 0.01), (-0.21, -0.12), (0.17, 0.12)]):
+        add_box(f"LPDDR4_{di}", (dx, y_fpga - 0.015, dz), (0.085, 0.011, 0.100), mats["epoxy"], parent=oru_exp, bevel=0.0018)
+    for ti in range(-9, 10):
+        add_box(f"SerDes_{ti}", (ti * 0.014, y_fpga - 0.0098, -0.18), (0.0035, 0.0015, 0.22), mats["gold"], parent=oru_exp, bevel=0.0003)
+    for pi in range(5):
+        pz = 0.02 - pi * 0.068
+        add_box(f"Choke_{pi}", (0.22, y_fpga - 0.022, pz), (0.055, 0.025, 0.050), mats["diecast"], parent=oru_exp, bevel=0.004)
+        add_box(f"PMIC_{pi}", (0.14, y_fpga - 0.013, pz), (0.034, 0.008, 0.034), mats["epoxy"], parent=oru_exp, bevel=0.001)
+    add_box("Samtec_FMC", (-0.02, y_fpga - 0.019, -0.32), (0.34, 0.020, 0.046), mats["epoxy"], parent=oru_exp, bevel=0.002)
+    for pin_i in range(-13, 14):
+        add_box(f"FMC_Lead_{pin_i}", (-0.02 + pin_i * 0.0115, y_fpga - 0.016, -0.32), (0.004, 0.016, 0.052), mats["gold"], parent=oru_exp, bevel=0.0004)
 
-    # Half-Cutaway Translucent Protective Radome Shell on lower-left half to reveal upper-right copper patches directly
-    add_box("RadomeCutaway", (-0.22, y_radome, -0.22), (0.50, 0.018, 0.50), m_radome, parent=oru_root, bevel=0.008)
+    rng = random.Random(7800)
+    cap_idx = 0
+    for ring_r in (0.13, 0.15):
+        for k in range(24):
+            th = k * (2.0 * math.pi / 24.0)
+            cx = fpga_x + ring_r * math.cos(th)
+            cz = fpga_z + ring_r * math.sin(th)
+            if abs(cx) < 0.31 and abs(cz) < 0.37:
+                instance_obj(protos["mlcc"], f"Decap_{cap_idx}", (cx, y_fpga - 0.012, cz), rot=(0.0, th, 0.0), parent=oru_exp)
+                cap_idx += 1
+    for _ in range(72):
+        cx = rng.uniform(-0.29, 0.29)
+        cz = rng.uniform(-0.36, 0.36)
+        if abs(cx - fpga_x) > 0.15 or abs(cz - fpga_z) > 0.15:
+            instance_obj(protos["mlcc"], f"BoardCap_{cap_idx}", (cx, y_fpga - 0.012, cz), parent=oru_exp)
+            cap_idx += 1
 
-    # Support Pedestal / Mast Clamp under Rear Housing
-    add_cyl("HeroMastStub", (-0.02, 0.82, 0.42), 0.068, 0.86, m_alu_dark)
+    # Layer 2: CNC-Milled Billet Aluminum 4-Cavity 7.80 GHz GaN-on-SiC RF PA & DPD Coupler Tray
+    add_box("RF_BilletCarrier", (0.0, y_rf_tray, 0.0), (0.68, 0.028, 0.80), mats["cnc"], parent=oru_exp, bevel=0.006)
+    add_box("RF_Substrate", (0.0, y_rf_tray - 0.017, 0.0), (0.63, 0.008, 0.74), mats["rogers"], parent=oru_exp, bevel=0.002)
 
-    # -------------------------------------------------------------------------
-    # 4. Edge AI-RAN GPU Neural O-DU Server Rack (Midground Right) + Optical Fiber
-    # -------------------------------------------------------------------------
-    rack_x, rack_y, rack_z = 2.35, 1.35, 1.24
-    rack_rot = (0.0, 0.0, math.radians(28.0))
-    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(rack_x, rack_y, rack_z), rotation=rack_rot)
-    odu_root = bpy.context.active_object
-    odu_root.name = "GPU_ODU_Root"
+    quad_centers = [(-0.155, 0.185), (0.155, 0.185), (-0.155, -0.185), (0.155, -0.185)]
+    for qi, (qx, qz) in enumerate(quad_centers):
+        for wx, wz, sx, sz in [
+            (qx, qz + 0.125, 0.255, 0.015),
+            (qx, qz - 0.125, 0.255, 0.015),
+            (qx - 0.120, qz, 0.015, 0.235),
+            (qx + 0.120, qz, 0.015, 0.235),
+        ]:
+            add_box(f"CavityWall_{qi}_{wx:.2f}_{wz:.2f}", (wx, y_rf_tray - 0.030, wz), (sx, 0.022, sz), mats["cnc"], parent=oru_exp, bevel=0.002)
 
-    add_box("ODU_Cabinet", (0.0, 0.0, 0.0), (1.18, 0.95, 2.25), m_obsidian, parent=odu_root, bevel=0.025)
-    add_box("ODU_BezelFrame", (0.0, -0.48, 0.0), (1.10, 0.03, 2.14), m_alu_dark, parent=odu_root, bevel=0.01)
-    # 4 GPU AI-RAN Compute Blades (Sionna NR PHY + Neural PUSCH Rx + OCUDU Split-7.2x O-DU)
-    for bi in range(4):
-        bz = -0.58 + bi * 0.39
-        add_box(f"GPU_Blade_{bi}", (0.0, -0.50, bz), (1.00, 0.04, 0.28), m_alu_dark, parent=odu_root, bevel=0.006)
-        add_box(f"GPU_AccentBar_{bi}", (-0.08, -0.525, bz + 0.07), (0.74, 0.012, 0.028), m_nv_green, parent=odu_root)
-        for vi in range(-5, 6):
-            add_box(f"GPU_Vent_{bi}_{vi}", (vi * 0.065, -0.522, bz - 0.04), (0.035, 0.008, 0.09), m_obsidian, parent=odu_root)
-        # Dual QSFP28/SFP28 Optical NIC Transceivers on right side of blade
-        add_box(f"NIC_Port_{bi}", (0.40, -0.525, bz), (0.11, 0.025, 0.07), m_steel, parent=odu_root)
-        add_box(f"NIC_ActLED_{bi}", (0.40, -0.538, bz + 0.05), (0.07, 0.008, 0.016), m_led_cyn, parent=odu_root)
+        add_box(f"GaN_Flange_{qi}", (qx, y_rf_tray - 0.025, qz), (0.130, 0.008, 0.068), mats["copper"], parent=oru_exp, bevel=0.0015)
+        add_box(f"GaN_Lid_{qi}", (qx, y_rf_tray - 0.033, qz), (0.084, 0.010, 0.060), mats["alumina"], parent=oru_exp, bevel=0.002)
+        add_box(f"GaN_GoldRing_{qi}", (qx, y_rf_tray - 0.029, qz), (0.088, 0.003, 0.064), mats["gold"], parent=oru_exp, bevel=0.0005)
+        instance_obj(protos["screw"], f"GaNBoltL_{qi}", (qx - 0.050, y_rf_tray - 0.030, qz), scale=(0.65, 0.65, 0.65), parent=oru_exp)
+        instance_obj(protos["screw"], f"GaNBoltR_{qi}", (qx + 0.050, y_rf_tray - 0.030, qz), scale=(0.65, 0.65, 0.65), parent=oru_exp)
 
-    # Twin Glowing Single-Mode Optical Split-7.2x Fronthaul Fibers sweeping from O-RU SFP28 to GPU O-DU Rack
-    fiber_pts_a = [
-        (-0.08, 0.72, 0.74),
-        (0.25, 0.35, 0.24),
-        (0.95, 0.38, 0.20),
-        (1.65, 0.65, 0.52),
-        (2.42, 0.82, 0.98),
-    ]
-    fiber_pts_b = [
-        (0.06, 0.78, 0.74),
-        (0.42, 0.45, 0.28),
-        (1.08, 0.48, 0.26),
-        (1.76, 0.74, 0.64),
-        (2.48, 0.86, 1.36),
-    ]
-    add_bezier_cable("OpticalFronthaul_DL", fiber_pts_a, 0.013, m_led_cyn)
-    add_bezier_cable("OpticalFronthaul_UL", fiber_pts_b, 0.011, m_gan_glow)
+        add_box(f"RFLineIn_{qi}", (qx, y_rf_tray - 0.022, qz - 0.064), (0.015, 0.002, 0.060), mats["gold"], parent=oru_exp, bevel=0.0003)
+        add_box(f"RFLineOut_{qi}", (qx, y_rf_tray - 0.022, qz + 0.064), (0.020, 0.002, 0.060), mats["gold"], parent=oru_exp, bevel=0.0003)
+        add_box(f"DPDCoupler_{qi}", (qx + 0.022, y_rf_tray - 0.022, qz + 0.064), (0.006, 0.002, 0.048), mats["gold"], parent=oru_exp, bevel=0.0003)
 
-    # Luminous eCPRI packet spheres along optical fiber
-    for idx, t_p in enumerate([(0.16, 0.42, 0.34), (0.82, 0.37, 0.21), (1.48, 0.58, 0.43), (2.08, 0.76, 0.78)]):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.028, location=t_p)
-        sp = bpy.context.active_object
-        sp.name = f"OpticalPulse_{idx}"
-        sp.data.materials.append(m_led_cyn if idx % 2 == 0 else m_nv_green)
+        add_cyl(f"SMP_H_{qi}", (qx + 0.064, y_rf_tray - 0.058, qz), 0.013, 0.068, mats["gold"], rot=(math.radians(90.0), 0.0, 0.0), parent=oru_exp, verts=24)
+        add_cyl(f"SMP_V_{qi}", (qx, y_rf_tray - 0.058, qz + 0.064), 0.013, 0.068, mats["gold"], rot=(math.radians(90.0), 0.0, 0.0), parent=oru_exp, verts=24)
 
-    # -------------------------------------------------------------------------
-    # 5. Futuristic Urban / Smart-Industrial 6G Corridor Background (Bokeh)
-    # -------------------------------------------------------------------------
-    m_bldg = make_mat("CityTower", (0.035, 0.055, 0.09, 1.0), roughness=0.22, metallic=0.68)
-    m_win_warm = make_mat("CityWinWarm", (1.0, 0.78, 0.42, 1.0), emission=(1.0, 0.78, 0.42, 1.0), emission_strength=3.6)
-    m_win_cyan = make_mat("CityWinCyan", (0.10, 0.75, 1.0, 1.0), emission=(0.10, 0.75, 1.0, 1.0), emission_strength=4.0)
+    # Layer 1 (Front of exploded stack): Ansys HFSS 7.80 GHz 2x2 Dual-Pol Rogers RO4350B Phased Subarray
+    add_box("Array_Backing", (0.0, y_array + 0.012, 0.0), (0.68, 0.014, 0.80), mats["cnc"], parent=oru_exp, bevel=0.005)
+    add_box("RO4350B_Board", (0.0, y_array, 0.0), (0.64, 0.014, 0.76), mats["rogers"], parent=oru_exp, bevel=0.0025)
+    for gx, gz, sx, sz in [(0.0, 0.362, 0.61, 0.018), (0.0, -0.362, 0.61, 0.018), (-0.302, 0.0, 0.018, 0.72), (0.302, 0.0, 0.018, 0.72)]:
+        add_box(f"RO4350B_CuRing_{gx}_{gz}", (gx, y_array - 0.0078, gz), (sx, 0.002, sz), mats["copper"], parent=oru_exp, bevel=0.0004)
 
-    towers = [
-        (-10.5, 24.0, 6.5, 4.2, 5.0, 13.0),
-        (-5.8, 28.0, 8.5, 3.8, 5.5, 17.0),
-        (-1.2, 31.0, 10.5, 4.4, 6.0, 21.0),
-        (3.6, 27.0, 7.8, 4.0, 5.2, 15.6),
-        (8.4, 30.0, 9.2, 4.5, 6.0, 18.4),
-        (13.5, 25.0, 7.0, 4.2, 5.0, 14.0),
-    ]
-    for ti, (tx, ty, tz, sx, sy, sz) in enumerate(towers):
-        add_box(f"BgTower_{ti}", (tx, ty, tz), (sx, sy, sz), m_bldg, bevel=0.06)
-        for wz in range(2, int(sz), 2):
-            for wx_i in (-1, 0, 1):
-                wmat = m_win_cyan if (ti + wz + wx_i) % 3 == 0 else m_win_warm
-                add_box(
-                    f"BgWin_{ti}_{wz}_{wx_i}",
-                    (tx + wx_i * (sx * 0.26), ty - sy * 0.51, float(wz)),
-                    (sx * 0.18, 0.06, 0.20),
-                    wmat,
-                )
+    via_id = 0
+    for vx in [round(-0.28 + i * 0.035, 4) for i in range(17)]:
+        for vz in (-0.362, 0.0, 0.362):
+            instance_obj(protos["via"], f"ViaH_{via_id}", (vx, y_array, vz), parent=oru_exp)
+            via_id += 1
+    for vz in [round(-0.32 + i * 0.040, 4) for i in range(17)]:
+        for vx in (-0.302, 0.0, 0.302):
+            instance_obj(protos["via"], f"ViaV_{via_id}", (vx, y_array, vz), parent=oru_exp)
+            via_id += 1
 
-    # Subtle 7.8 GHz FR3 Beam Rays in Background Corridor
-    m_beam = make_mat("FR3Beam", (0.04, 0.78, 0.92, 1.0), roughness=0.2, emission=(0.04, 0.80, 0.95, 1.0), emission_strength=2.4)
-    for bi, dst in enumerate([(-4.2, 20.0, 1.0), (0.8, 22.0, 1.3), (5.8, 20.5, 1.0)]):
-        p0 = mathutils.Vector((0.2, 5.0, 6.2))
-        p1 = mathutils.Vector(dst)
-        dv = p1 - p0
-        bm = add_cyl(f"BgFR3Beam_{bi}", tuple((p0 + p1) * 0.5), 0.022, dv.length, m_beam)
-        bm.rotation_euler = dv.to_track_quat("Z", "Y").to_euler()
+    for qi, (px, pz) in enumerate(quad_centers):
+        for wx, wz, sx, sz in [
+            (px, pz + 0.138, 0.265, 0.010),
+            (px, pz - 0.138, 0.265, 0.010),
+            (px - 0.128, pz, 0.010, 0.265),
+            (px + 0.128, pz, 0.010, 0.265),
+        ]:
+            add_box(f"CellRim_{qi}_{wx:.2f}_{wz:.2f}", (wx, y_array - 0.012, wz), (sx, 0.010, sz), mats["cnc"], parent=oru_exp, bevel=0.0015)
+
+        add_box(f"Patch7p8GHz_{qi}", (px, y_array - 0.009, pz), (0.165, 0.0035, 0.165), mats["copper"], parent=oru_exp, bevel=0.001)
+        add_box(f"FeedH_{qi}", (px + 0.096, y_array - 0.0085, pz), (0.045, 0.0025, 0.011), mats["gold"], parent=oru_exp, bevel=0.0004)
+        add_box(f"FeedV_{qi}", (px, y_array - 0.0085, pz + 0.096), (0.011, 0.0025, 0.045), mats["gold"], parent=oru_exp, bevel=0.0004)
+        add_cyl(f"PinH_{qi}", (px + 0.064, y_array - 0.011, pz), 0.0085, 0.008, mats["gold"], rot=(math.radians(90.0), 0.0, 0.0), parent=oru_exp, verts=20)
+        add_cyl(f"PinV_{qi}", (px, y_array - 0.011, pz + 0.064), 0.0085, 0.008, mats["gold"], rot=(math.radians(90.0), 0.0, 0.0), parent=oru_exp, verts=20)
+
+    add_3d_label(
+        "RO4350B_Mark",
+        "7.80 GHz FR3  ·  4T4R DUAL-POL  ·  RO4350B",
+        (0.0, y_array - 0.009, -0.335),
+        0.018,
+        0.0005,
+        mats["gold"],
+        parent=oru_exp,
+    )
 
     # -------------------------------------------------------------------------
-    # 6. Camera Framing & Optical Depth-of-Field (35mm Wide Studio Hero, f/4.0)
+    # Studio Product Camera (40mm Full-Frame Lens, f/5.6 for Crisp Macro Depth)
     # -------------------------------------------------------------------------
-    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(-0.35, 0.10, 1.34))
-    focus_empty = bpy.context.active_object
-    focus_empty.name = "HeroFocusPoint"
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0.05, 0.15, 0.88))
+    focus_pt = bpy.context.active_object
+    focus_pt.name = "FocusPlane"
 
-    bpy.ops.object.camera_add(location=(0.68, -5.65, 1.82))
+    bpy.ops.object.camera_add(location=(-0.06, -4.55, 1.24))
     cam = bpy.context.active_object
-    cam.name = "HeroCamera"
+    cam.name = "StudioHeroCamera"
     bpy.context.scene.camera = cam
-    cam.data.lens = 35.0
+    cam.data.lens = 40.0
     cam.data.dof.use_dof = True
-    cam.data.dof.focus_object = focus_empty
-    cam.data.dof.aperture_fstop = 4.2
+    cam.data.dof.focus_object = focus_pt
+    cam.data.dof.aperture_fstop = 5.6
 
-    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0.68, 0.55, 1.32))
-    aim_empty = bpy.context.active_object
-    aim_empty.name = "HeroAimTarget"
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(-0.06, 0.22, 0.83))
+    aim_pt = bpy.context.active_object
+    aim_pt.name = "AimCenter"
     trk = cam.constraints.new(type="TRACK_TO")
-    trk.target = aim_empty
+    trk.target = aim_pt
     trk.track_axis = "TRACK_NEGATIVE_Z"
     trk.up_axis = "UP_Y"
 
 
 def main() -> None:
     args = parse_args()
-    build_flagship_scene()
+    build_dual_oru_showcase_scene()
     configure_optix_gpu_only(args.samples)
     out_path = Path(args.out).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bpy.context.scene.render.filepath = str(out_path)
     bpy.ops.render.render(write_still=True)
-    print(f"[HERO-RENDER-OK] Saved 1920x1080 Cycles OptiX render -> {out_path}", flush=True)
+    print(f"[ORU-3D-RENDER-OK] Saved 1920x1080 Cycles OptiX hardware render -> {out_path}", flush=True)
 
 
 if __name__ == "__main__":

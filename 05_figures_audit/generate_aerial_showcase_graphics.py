@@ -51,92 +51,47 @@ def build_graphic1_flagship_cover(raw_render_path: Path) -> Path:
     overlay = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
     drw = ImageDraw.Draw(overlay)
 
-    # Subtle top & bottom dark cinema gradients so white/cyan HUD text is 100% legible
-    for y in range(250):
-        alpha = int(195 * (1.0 - (y / 250.0)) ** 1.35)
-        drw.line([(0, y), (1920, y)], fill=(5, 11, 22, alpha))
-    for y in range(835, 1080):
-        t = (y - 835) / 245.0
-        alpha = int(225 * (t ** 1.15))
-        drw.line([(0, y), (1920, y)], fill=(5, 11, 22, alpha))
+    # Ultra-clean, minimal top & bottom vignette strips so 90%+ of the 3D O-RU hardware is 100% unobstructed
+    for y in range(118):
+        alpha = int(175 * (1.0 - (y / 118.0)) ** 1.4)
+        drw.line([(0, y), (1920, y)], fill=(6, 10, 18, alpha))
+    for y in range(990, 1080):
+        t = (y - 990) / 90.0
+        alpha = int(205 * (t ** 1.2))
+        drw.line([(0, y), (1920, y)], fill=(6, 10, 18, alpha))
 
-    f_eyebrow = load_pil_font(["seguisb.ttf", "arialbd.ttf"], 18)
-    f_title   = load_pil_font(["segoeuib.ttf", "arialbd.ttf"], 56)
-    f_sub     = load_pil_font(["seguisb.ttf", "arial.ttf"], 22)
-    f_tag     = load_pil_font(["seguisb.ttf", "arialbd.ttf"], 16)
-    f_kpi_num = load_pil_font(["segoeuib.ttf", "arialbd.ttf"], 40)
-    f_kpi_lbl = load_pil_font(["seguisb.ttf", "arial.ttf"], 18)
-    f_kpi_sub = load_pil_font(["segoeui.ttf", "arial.ttf"], 15)
-    f_prov    = load_pil_font(["seguisb.ttf", "arialbd.ttf"], 15)
+    f_title = load_pil_font(["segoeuib.ttf", "arialbd.ttf"], 34)
+    f_sub   = load_pil_font(["seguisb.ttf", "arial.ttf"], 17)
+    f_badge = load_pil_font(["seguisb.ttf", "arialbd.ttf"], 14)
+    f_strip = load_pil_font(["seguisb.ttf", "arialbd.ttf"], 16)
+    f_note  = load_pil_font(["segoeui.ttf", "arial.ttf"], 13)
 
-    # Eyebrow Pill (Top-Left)
-    drw.rounded_rectangle([(56, 36), (696, 68)], radius=16, fill=(10, 32, 62, 210), outline=(0, 190, 255, 190), width=2)
-    drw.text((74, 41), "OPEN-SOURCE 6G AI-RAN HARDWARE  ·  O-RAN WG4 SPLIT-7.2x", font=f_eyebrow, fill=(110, 228, 255, 255))
-
-    # Main Title & Crisp Subtitle
-    drw.text((56, 76), "Open-6G AI-O-RU", font=f_title, fill=(255, 255, 255, 255))
+    # Top-Left Minimal Hardware Title
+    drw.text((44, 20), "Open-6G AI-O-RU", font=f_title, fill=(255, 255, 255, 255))
     drw.text(
-        (58, 145),
-        "7.80 GHz FR3 Category-B Radio Unit  ·  FPGA 4096-FFT & GaN DPD  ·  NVIDIA Sionna GPU Neural O-DU",
+        (345, 31),
+        "O-RAN WG4 Split-7.2x  ·  7.80 GHz FR3 4T4R  ·  AUP-ZU3 XCZU3EG FPGA  ·  GaN DPD  ·  NVIDIA Sionna AI-RAN",
         font=f_sub,
-        fill=(210, 226, 245, 255),
+        fill=(186, 214, 242, 255),
     )
 
-    # Top-Right Conceptual Provenance Badge (Explicitly distinguishing render from deployed photo!)
-    drw.rounded_rectangle([(1305, 36), (1864, 96)], radius=12, fill=(16, 26, 44, 220), outline=(118, 185, 0, 210), width=2)
-    drw.text((1324, 45), "CONCEPTUAL SYSTEM VISUALIZATION", font=f_prov, fill=(158, 232, 44, 255))
-    drw.text((1324, 68), "Digital O-RU Verified on Physical AUP-ZU3 FPGA Silicon", font=f_kpi_sub, fill=(210, 224, 240, 255))
+    # Top-Right Sleek Provenance Pill
+    drw.rounded_rectangle([(1456, 22), (1878, 62)], radius=10, fill=(14, 24, 40, 205), outline=(118, 185, 0, 195), width=2)
+    drw.text((1474, 32), "3D CAD HARDWARE VISUALIZATION  ·  BLENDER CYCLES", font=f_badge, fill=(166, 236, 56, 255))
 
-    # Compact Hardware Callout Pills anchored cleanly to 3D subsystems
-    callouts = [
-        # (box_x0, box_y0, box_x1, box_y1, target_x, target_y, accent_rgb, label)
-        (56, 222, 392, 258, 305, 385, (255, 198, 70), "7.8 GHz 4T4R RO4350B Array (HFSS)"),
-        (418, 222, 765, 258, 565, 355, (0, 215, 255), "Quad GaN PA + AUP-ZU3 XCZU3EG FPGA"),
-        (835, 770, 1235, 806, 1035, 720, (0, 225, 200), "Optical Split-7.2x eCPRI / PTPv2 Fronthaul"),
-        (1405, 222, 1864, 258, 1620, 340, (118, 185, 0), "GPU Neural O-DU (RTX 4070 · Sionna + OCUDU)"),
-    ]
-    for x0, y0, x1, y1, tx, ty, col, txt in callouts:
-        cx = (x0 + x1) // 2
-        cy = y1 if ty > y1 else y0
-        drw.line([(cx, cy), (tx, ty)], fill=(*col, 195), width=2)
-        drw.ellipse([(tx - 5, ty - 5), (tx + 5, ty + 5)], fill=(*col, 255))
-        drw.rounded_rectangle([(x0, y0), (x1, y1)], radius=9, fill=(9, 20, 38, 218), outline=(*col, 215), width=2)
-        drw.text((x0 + 14, y0 + 7), txt, font=f_tag, fill=(242, 248, 255, 255))
-
-    # Bottom 3 Prominent Metric Cards (Exact requested metrics!)
-    kpis = [
-        (
-            56, 632, (0, 195, 255),
-            "150 MHz FPGA",
-            "Live AUP-ZU3 (XCZU3EG) Silicon",
-            "4-Plane WG4  ·  4096-FFT  ·  0.041% 1024-QAM EVM",
-        ),
-        (
-            664, 1256, (118, 185, 0),
-            "53.6% IQ Reduction",
-            "4-Bit AI-FH4 vs. Standard BFP9",
-            "104 vs. 224 bits/PRB  ·  6.88% NR PUSCH BLER @ 7 dB",
-        ),
-        (
-            1288, 1864, (0, 224, 150),
-            "9/9 OCUDU Interop",
-            "Unmodified srsRAN / OCUDU O-DU",
-            "20/40/100 MHz  ·  0 Wireshark Malformed  ·  43/43 WG4",
-        ),
-    ]
-    for x0, x1, col, big, mid, small in kpis:
-        y0, y1 = 892, 1026
-        drw.rounded_rectangle([(x0, y0), (x1, y1)], radius=14, fill=(10, 22, 42, 228), outline=(*col, 215), width=2)
-        drw.rounded_rectangle([(x0, y0), (x0 + 8, y1)], radius=4, fill=(*col, 255))
-        drw.text((x0 + 24, y0 + 10), big, font=f_kpi_num, fill=(255, 255, 255, 255))
-        drw.text((x0 + 26, y0 + 64), mid, font=f_kpi_lbl, fill=(*col, 255))
-        drw.text((x0 + 26, y0 + 92), small, font=f_kpi_sub, fill=(196, 212, 232, 255))
-
+    # Bottom Thin Specification Ribbon (Zero occlusion of the 3D O-RU models!)
+    drw.line([(44, 1018), (1876, 1018)], fill=(0, 195, 255, 115), width=1)
     drw.text(
-        (58, 1044),
-        "Note: Conceptual 3D rendering of the integrated Open-6G AI-O-RU system architecture (not a photograph of a deployed outdoor radio unit).",
-        font=f_kpi_sub,
-        fill=(165, 184, 208, 245),
+        (44, 1026),
+        "150 MHz Live AUP-ZU3 FPGA (0.041% 1024-QAM EVM)     ·     53.6% IQ Payload Cut (4-Bit AI-FH4)     ·     61.2% Modeled PA Power Cut     ·     9/9 OCUDU (srsRAN) & Wireshark 0-Error Interop",
+        font=f_strip,
+        fill=(232, 242, 252, 255),
+    )
+    drw.text(
+        (44, 1052),
+        "Left: Assembled outdoor 7.80 GHz O-RU enclosure (25G SFP28 fronthaul, -48V DC, RF cal bulkhead)   |   Right: Exploded RO4350B 4T4R array, 4-cavity GaN PA block, AUP-ZU3 XCZU3EG FPGA board, & finned die-cast chassis.",
+        font=f_note,
+        fill=(158, 180, 206, 245),
     )
 
     out_img = Image.alpha_composite(base, overlay).convert("RGB")
