@@ -1107,14 +1107,14 @@ module oran_wg4_allplanes_subsys (
                             if (s_axis_tlast) state <= ST_IDLE;
                             else              state <= ST_PTP_B2;
                         end else if ({s_axis_tdata[7:0], s_axis_tdata[15:8]} == 16'hAEFE) begin
-                            // eCPRI v2.0 (`rev == 0x2X`)
-                            if (s_axis_tdata[23:20] != 4'h2) begin
+                            // eCPRI v1.x / v2.0 (`ecpriVersion == 1` per eCPRI Table 2 / srsRAN / OCUDU, or `2`)
+                            if ((s_axis_tdata[23:20] != 4'h1) && (s_axis_tdata[23:20] != 4'h2)) begin
                                 pm_rx_dropped <= pm_rx_dropped + 16'd1;
                                 state         <= s_axis_tlast ? ST_IDLE : ST_DRAIN_DROP;
                             end else if (s_axis_tdata[31:24] == 8'h02) begin
-                                // C-Plane (`msgType == 0x02`)
+                                // C-Plane (`msgType == 0x02`); O-RAN.WG4.CUS.0 §7.5.2.1: dataDirection 0=UL, 1=DL
                                 cp_eaxc     <= {s_axis_tdata[55:48], s_axis_tdata[63:56]};
-                                cp_ul       <= s_axis_tdata[87];
+                                cp_ul       <= ~s_axis_tdata[87];
                                 cp_slot     <= {s_axis_tdata[99:96], s_axis_tdata[111:110]};
                                 cp_sym      <= s_axis_tdata[109:104];
                                 cp_sec_type <= s_axis_tdata[127:120];
@@ -1135,7 +1135,7 @@ module oran_wg4_allplanes_subsys (
                                 up_seq          <= s_axis_tdata[71:64];
                                 up_ebit         <= s_axis_tdata[79];
                                 up_subseq       <= s_axis_tdata[78:72];
-                                up_ul           <= s_axis_tdata[87];
+                                up_ul           <= ~s_axis_tdata[87];
                                 up_slot         <= {s_axis_tdata[99:96], s_axis_tdata[111:110]};
                                 up_sym          <= s_axis_tdata[109:104];
                                 // Byte 31 (`tdata[127:120]`): `w0[15:8]` -> bit 3 (`[123]`) is `rb`, bits `[1:0]` (`[121:120]`) are `startPrbu[9:8]`
@@ -1239,7 +1239,7 @@ module oran_wg4_allplanes_subsys (
                         if (cp_sec_type == 8'd1) begin
                             // ST1: p[6]=b32 (`tdata[7:0]`), w0=b34..36 (`tdata[23:16]..[39:32]`), numPrbc=b37 (`[47:40]`),
                             //      numSym=b39[3:0] (`[63:56]`), ef_beam=b40..41 (`[71:64],[79:72]`),
-                            //      extType=b42[6:0] (`[86:80]`), bfw_re=b46..47 (`[119:112],[127:120]`)
+                            //      extType=b42[6:0] (`[86:80]`); ExtType=11 BFW[0] follows 8-byte Table 7.7.11.1-1 header at b50..53!
                             cp_ud_comp   <= s_axis_tdata[7:0];
                             cp_rb_int    <= s_axis_tdata[27];
                             cp_start_prb <= {s_axis_tdata[25:24], s_axis_tdata[39:32]};
@@ -1248,7 +1248,6 @@ module oran_wg4_allplanes_subsys (
                             cp_ef        <= s_axis_tdata[71];
                             cp_beam_id   <= {s_axis_tdata[70:64], s_axis_tdata[79:72]};
                             cp_ext_type  <= s_axis_tdata[86:80];
-                            cp_bfw_re    <= $signed({s_axis_tdata[119:112], s_axis_tdata[127:120]});
                         end else begin
                             // ST0 or ST3 (`s_off = 12` -> w0 at b38..40 = `[55:48]..[71:64]`, numPrbc=b41 `[79:72]`,
                             //             numSym=b43[3:0] `[91:88]`, beam=b44..45 `[102:96],[111:104]`, fo_hi=b46..47 `[119:112],[127:120]`)
@@ -1274,7 +1273,9 @@ module oran_wg4_allplanes_subsys (
                 ST_CP_B3_DRAIN: begin
                     if (s_fire) begin
                         if ((cp_sec_type == 8'd1) && cp_ef && (cp_ext_type == 7'd11)) begin
-                            cp_bfw_im <= $signed({s_axis_tdata[7:0], s_axis_tdata[15:8]});
+                            // O-RAN.WG4.CUS.0 Table 7.7.11.1-1: b48..49 = bund_beamId, b50..51 = bfwI[0], b52..53 = bfwQ[0]
+                            cp_bfw_re <= $signed({s_axis_tdata[23:16], s_axis_tdata[31:24]});
+                            cp_bfw_im <= $signed({s_axis_tdata[39:32], s_axis_tdata[47:40]});
                         end else if (cp_sec_type == 8'd3) begin
                             cp_prach_fo24[7:0] <= s_axis_tdata[7:0];
                         end
@@ -1418,8 +1419,8 @@ module oran_wg4_allplanes_subsys (
                                 re_idx       <= re_idx + 4'd1;
                             end
                         end
-                    end else if (up_comp_m == 4'h4) begin
-                        // 8-Bit `MuLaw8` (`25` bytes/PRB: 1 exp byte + 24 I/Q bytes)
+                    end else if (up_comp_m == 4'h3) begin
+                        // 8-Bit O-RAN WG4 `MuLaw8` (`udCompMeth=0x3`, `25` bytes/PRB: 1B `{compBitWidth,compShift}` + 24 I/Q bytes)
                         if (prb_byte_idx == 6'd0) begin
                             prb_exp_u8   <= cur_byte;
                             prb_byte_idx <= 6'd1;

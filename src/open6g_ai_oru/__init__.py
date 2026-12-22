@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Fidel Makatia
 # SPDX-License-Identifier: Apache-2.0
-"""Open-Source Standards-Compliant O-RAN WG4 (CUS + M-Plane + S-Plane) Category-B & AI-Native 6G FR3 O-RU Library (v2.0.0)."""
+"""Open-Source Standards-Compliant O-RAN WG4 (CUS + M-Plane + S-Plane) Category-B & AI-Native 6G FR3 O-RU Library (v2.1.0)."""
 
 from .fronthaul import (
     UD_COMP_AIFH4,
@@ -38,6 +38,7 @@ from .wg4_cus_lowphy import (
     segment_uplane_mtu_frames,
     unwrap_l2_vlan_ecpri_frame,
     wrap_l2_vlan_ecpri_frame,
+    write_ethernet_pcap,
 )
 from .wg4_mplane_netconf import ORANWG4MPlaneServer, SoftwareSlot
 from .wg4_splane_ptp import (
@@ -98,5 +99,6 @@ __all__ = [
     "sim_ai_oru_7p2x_q213_bit_exact",
     "unwrap_l2_vlan_ecpri_frame",
     "wrap_l2_vlan_ecpri_frame",
+    "write_ethernet_pcap",
 ]
-__version__ = "2.0.0"
+__version__ = "2.1.0"

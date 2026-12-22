@@ -29,7 +29,7 @@ ECPRI_MSG_UPLANE  = 0x00
 ECPRI_MSG_CPLANE  = 0x02
 ECPRI_MSG_OWDELAY = 0x05
 
-UD_COMP_MULAW = 0x4
+UD_COMP_MULAW = 0x3  # O-RAN.WG4.CUS.0 Table 8.3.3.13-2: 0x3 = u-law compression (1B compBitWidth|compShift + IQ)
 
 CARRIER_PRBS_30KHZ: dict[int, int] = {20: 51, 40: 106, 100: 273}
 FFT_SIZE_UNIFIED = 4096
@@ -68,7 +68,8 @@ def wrap_l2_vlan_ecpri_frame(
     l2_hdr = dst_mac + src_mac + struct.pack("!HHH", ETHERTYPE_VLAN, vlan_tci, ETHERTYPE_ECPRI)
 
     seq_word = ((seq_id & 0xFF) << 8) | ((e_bit & 0x1) << 7) | (sub_seq_id & 0x7F)
-    ecpri_hdr = struct.pack("!BBHHH", 0x20, ecpri_msg_type & 0xFF, len(ecpri_payload), eaxc_id & 0xFFFF, seq_word)
+    # eCPRI v2.0 §3.2.3.1: protocol revision = 1 (0x10), payloadSize includes 4B Rtcid/Pcid + Seqid!
+    ecpri_hdr = struct.pack("!BBHHH", 0x10, ecpri_msg_type & 0xFF, len(ecpri_payload) + 4, eaxc_id & 0xFFFF, seq_word)
     raw = l2_hdr + ecpri_hdr + ecpri_payload
     if not pad_to_128b:
         return raw if len(raw) >= 60 else raw + (b"\x00" * (60 - len(raw)))
@@ -77,7 +78,7 @@ def wrap_l2_vlan_ecpri_frame(
 
 
 def unwrap_l2_vlan_ecpri_frame(frame: bytes) -> dict[str, Any]:
-    """Parse a wire-format IEEE 802.3 + optional 802.1Q VLAN + eCPRI v2.0 frame."""
+    """Parse a wire-format IEEE 802.3 + optional 802.1Q VLAN + eCPRI frame."""
     eth0 = struct.unpack("!H", frame[12:14])[0]
     if eth0 == ETHERTYPE_VLAN:
         tci, ethertype = struct.unpack("!HH", frame[14:18])
@@ -89,7 +90,8 @@ def unwrap_l2_vlan_ecpri_frame(frame: bytes) -> dict[str, Any]:
         off = 14
     assert ethertype == ETHERTYPE_ECPRI, f"Expected eCPRI EtherType 0xAEFE, got {ethertype:#x}"
     rev, msg_type, plen, eaxc_id, seq_w = struct.unpack("!BBHHH", frame[off : off + 8])
-    payload = frame[off + 8 : off + 8 + plen]
+    cus_len = max(0, plen - 4) if (off + 4 + plen) <= len(frame) else plen
+    payload = frame[off + 8 : off + 8 + cus_len]
     return {
         "vlan_id": vlan_id,
         "ecpri_rev": rev,
@@ -128,17 +130,23 @@ def build_wg4_cplane_frame(
     seq_id: int = 0,
 ) -> bytes:
     """Build O-RAN WG4 C-Plane Section Type `0` (Idle), `1` (DL/UL + optional Cat-B ExtType=11), or `3` (NR PRACH)."""
-    dir_ver = ((1 if data_direction_ul else 0) << 7) | (0x1 << 4)
+    # O-RAN.WG4.CUS.0 §7.5.2.1: dataDirection = 0 for Uplink, 1 for Downlink!
+    dir_ver = ((0 if data_direction_ul else 1) << 7) | (0x1 << 4)
     sub_slot = ((subframe_id & 0xF) << 4) | ((slot_id >> 2) & 0xF)
     slot_sym = ((slot_id & 0x3) << 6) | (start_symbol_id & 0x3F)
     ud_comp_hdr = (((iq_width & 0xF) << 4) | (comp_meth & 0xF)) & 0xFF
     nprb_field = 0 if num_prbc >= 256 else (num_prbc & 0xFF)  # O-RAN WG4: numPrbc=0 denotes all (>255) PRBs!
 
     if section_type == 0:
-        # Section Type 0: 16-byte Common Header + 8-byte ST0 entry
-        hdr = struct.pack("!BBBBBBBBHHBBH", dir_ver, frame_id & 0xFF, sub_slot, slot_sym, 1, 0,
-                          (time_offset_samples >> 8) & 0xFF, time_offset_samples & 0xFF,
-                          (fft_scs_code << 8), cp_length_samples & 0xFFFF, 0, 0, 0)[:12]
+        # O-RAN.WG4.CUS.0 Table 7.4.2-1 Section Type 0: Exact 12-byte Radio App Header + 8-byte ST0 entry
+        hdr = struct.pack(
+            "!BBBBBBHBHB",
+            dir_ver, frame_id & 0xFF, sub_slot, slot_sym, 1, 0,
+            time_offset_samples & 0xFFFF,
+            fft_scs_code & 0xFF,
+            cp_length_samples & 0xFFFF,
+            0,
+        )
         w0 = ((section_id & 0xFFF) << 12) | ((rb_interleaved & 0x1) << 11) | (start_prbc & 0x3FF)
         sec = struct.pack("!BBBBHH", (w0 >> 16) & 0xFF, (w0 >> 8) & 0xFF, w0 & 0xFF, nprb_field, (0xFFF << 4) | (num_symbol & 0xF), 0)
         body = hdr + sec
@@ -151,16 +159,24 @@ def build_wg4_cplane_frame(
                           (0xFFF << 4) | (num_symbol & 0xF), ((ef & 0x1) << 15) | (beam_id & 0x7FFF))
         ext_bytes = b""
         if catb_ext11_weights is not None:
-            # O-RAN WG4 Section Extension Type 11 (Flexible Beamforming Weights, Q1.14 int16 I/Q per antenna port)
+            # O-RAN.WG4.CUS.0 Table 7.7.11.1-1 Section Extension Type 11 (16-bit extLen in 32-bit words, 1 bundle):
+            #   byte 0: ef(0) | extType=11 (0x0B)
+            #   bytes 1..2: extLen (uint16, 32-bit words)
+            #   byte 3: disableBFWs(0) | RAD(0) | reserved(0)
+            #   byte 4: numBundPrb (= num_prbc when <= 255, else 0 for full-band single bundle)
+            #   byte 5: bfwCompHdr (0x00 = 16-bit uncompressed Q2.13 I/Q -> no bfwCompParam byte)
+            #   bytes 6..7: reserved(1b) | bund_beamId(15b)
+            #   bytes 8..8+4*K-1: K * (bfwI_s16, bfwQ_s16)
             bfw = np.asarray(catb_ext11_weights, dtype=np.complex128).reshape(-1)
             bfw_i = np.clip(np.round(bfw.real * 8192.0), -32768, 32767).astype(">i2")
             bfw_q = np.clip(np.round(bfw.imag * 8192.0), -32768, 32767).astype(">i2")
             iq_raw = b"".join(struct.pack("!hh", int(ir), int(iq)) for ir, iq in zip(bfw_i, bfw_q))
-            # extType=11 (ef=0 | extType=0x0B), extLen in 32-bit words, disableBFWs=0, bfwCompHdr=0x00, numBundPrb=1
-            raw_len = 4 + len(iq_raw)
+            bund_prb = nprb_field
+            raw_len = 8 + len(iq_raw)
             pad_n = (-raw_len) % 4
             ext_words = (raw_len + pad_n) // 4
-            ext_bytes = struct.pack("!BBBB", 0x0B, ext_words & 0xFF, 0x00, len(bfw) & 0xFF) + iq_raw + (b"\x00" * pad_n)
+            ext_hdr = struct.pack("!BHBBBH", 0x0B, ext_words & 0xFFFF, 0x00, bund_prb, 0x00, beam_id & 0x7FFF)
+            ext_bytes = ext_hdr + iq_raw + (b"\x00" * pad_n)
         body = hdr + sec + ext_bytes
 
     elif section_type == 3:
@@ -193,7 +209,7 @@ def parse_wg4_cplane_frame(frame: bytes, carrier_max_prbs: int = 273) -> dict[st
     info = unwrap_l2_vlan_ecpri_frame(frame)
     assert info["msg_type"] == ECPRI_MSG_CPLANE
     p = info["payload"]
-    ul = bool((p[0] >> 7) & 0x1)
+    ul = not bool((p[0] >> 7) & 0x1)
     frame_id = p[1]
     subframe_id = (p[2] >> 4) & 0xF
     slot_id = ((p[2] & 0xF) << 2) | ((p[3] >> 6) & 0x3)
@@ -224,15 +240,17 @@ def parse_wg4_cplane_frame(frame: bytes, carrier_max_prbs: int = 273) -> dict[st
     ef = (ef_beam >> 15) & 0x1
     beam_id = ef_beam & 0x7FFF
 
-    if sec_type == 1 and ef == 1 and len(p) >= s_off + 12:
+    if sec_type == 1 and ef == 1 and len(p) >= s_off + 16:
         ext_t = p[s_off + 8] & 0x7F
-        n_port = p[s_off + 11]
+        ext_words = struct.unpack("!H", p[s_off + 9 : s_off + 11])[0]
+        n_port = max(0, ext_words - 2)
         if ext_t == 11 and n_port > 0:
             ws = []
-            pos = s_off + 12
+            pos = s_off + 16
             for _ in range(n_port):
-                wi, wq = struct.unpack("!hh", p[pos : pos + 4])
-                ws.append((wi + 1j * wq) / 8192.0)
+                if pos + 4 <= len(p):
+                    wi, wq = struct.unpack("!hh", p[pos : pos + 4])
+                    ws.append((wi + 1j * wq) / 8192.0)
                 pos += 4
             ext11_weights = np.array(ws, dtype=np.complex128)
     elif sec_type == 3 and len(p) >= s_off + 12:
@@ -293,7 +311,8 @@ def _pack_prb_bytes(prb_iq: np.ndarray, codec_name: str, codec_obj: ORAN7p2xFron
         c_i = np.sign(u_i) * np.log1p(mu * np.abs(u_i)) / np.log1p(mu)
         qr = np.clip(np.round(c_r * 127.0), -128, 127).astype(np.int32)
         qi = np.clip(np.round(c_i * 127.0), -128, 127).astype(np.int32)
-        exps = sh
+        # O-RAN.WG4.CUS.0 Annex A.3 Table A.3-1: udCompParam = compBitWidth[7:4] (8) | compShift[3:0]
+        exps = ((8 << 4) | (sh & 0x0F)).astype(np.uint8)
         mant = np.stack([qr, qi], axis=-1)
         comp_m = UD_COMP_MULAW
     else:
@@ -358,7 +377,8 @@ def _unpack_prb_bytes(raw: bytes, n_prb: int, iq_w_hdr: int, comp_m: int, codec_
         return (ir + 1j * ii) * scale_rec
     if comp_m == UD_COMP_MULAW:
         mu = 255.0
-        sc = (2.0 ** (exps.astype(np.float64) - 2.0))[:, None]
+        sh_low = (exps & 0x0F).astype(np.float64)
+        sc = (2.0 ** (sh_low - 2.0))[:, None]
         cr = mant[:, :, 0].astype(np.float64) / 127.0
         ci = mant[:, :, 1].astype(np.float64) / 127.0
         ur = np.sign(cr) * (np.expm1(np.abs(cr) * np.log1p(mu)) / mu)
@@ -403,7 +423,7 @@ def segment_uplane_mtu_frames(
         n_prbu = s1 - s0
 
         prb_raw, iq_w_hdr, comp_m = _pack_prb_bytes(chunk, cm, codec_obj)
-        dir_ver = ((1 if data_direction_ul else 0) << 7) | (0x1 << 4)
+        dir_ver = ((0 if data_direction_ul else 1) << 7) | (0x1 << 4)
         sub_slot = ((subframe_id & 0xF) << 4) | ((slot_id >> 2) & 0xF)
         slot_sym = ((slot_id & 0x3) << 6) | (symbol_id & 0x3F)
         ud_comp_hdr = (((iq_w_hdr & 0xF) << 4) | (comp_m & 0xF)) & 0xFF
@@ -644,3 +664,16 @@ class ORANWG4RealTimeORUEngine:
             "prach_evm_pct": round(best_evm, 3),
             "cplane_st3_bytes": len(cp_st3),
         }
+
+
+def write_ethernet_pcap(pcap_path: Any, frames: list[bytes], *, base_epoch_s: int = 1700000000, step_us: int = 50) -> int:
+    """Export wire-format IEEE 802.3 Ethernet frames into a standard libpcap (`LINKTYPE_ETHERNET = 1`) capture."""
+    with open(pcap_path, "wb") as fp:
+        fp.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
+        for idx, pkt in enumerate(frames):
+            tot_us = idx * step_us
+            ts_sec = base_epoch_s + (tot_us // 1_000_000)
+            ts_usec = tot_us % 1_000_000
+            fp.write(struct.pack("<IIII", ts_sec, ts_usec, len(pkt), len(pkt)))
+            fp.write(pkt)
+    return len(frames)

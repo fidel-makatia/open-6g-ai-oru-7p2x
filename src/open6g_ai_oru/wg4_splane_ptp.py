@@ -33,46 +33,84 @@ def build_ieee1588_l2_ptp_frame(
     domain_number: int = 24,
     clock_class: int = 6,
     vlan_id: int = 5,
+    two_step_sync: bool = True,
 ) -> bytes:
-    """Construct a wire-format IEEE 802.3 + 802.1Q VLAN + IEEE 1588v2 PTPv2 L2 frame (`EtherType 0x88F7`)."""
-    dst_mac = bytes.fromhex("011B19000000")  # IEEE 1588v2 Non-Forwardable L2 Multicast MAC
+    """Construct an IEEE 1588-2008 / ITU-T G.8275.1 (`majorSdoId=0`, `domain=24`) PTPv2 over L2 (`0x88F7`) frame."""
+    dst_mac = bytes.fromhex("011B19000000")  # IEEE 1588v2 Non-Forwardable L2 Multicast MAC (ITU-T G.8275.1)
     src_mac = bytes.fromhex("000A35067200")
     vlan_tci = (7 << 13) | (vlan_id & 0x0FFF)
     l2_hdr = dst_mac + src_mac + struct.pack("!HH", 0x8100, vlan_tci) + struct.pack("!H", ETHERTYPE_PTP)
 
-    sec = int(timestamp_ns // 1_000_000_000)
-    nsec = int(timestamp_ns % 1_000_000_000)
+    # Two-step Sync puts 0 in Sync originTimestamp and exact timestamp in matching Follow_Up
+    eff_ns = 0 if (msg_type == PTP_MSG_SYNC and two_step_sync) else int(timestamp_ns)
+    sec = int(eff_ns // 1_000_000_000)
+    nsec = int(eff_ns % 1_000_000_000)
     sec_hi = (sec >> 32) & 0xFFFF
     sec_lo = sec & 0xFFFFFFFF
 
-    body_len = 20 if msg_type == PTP_MSG_ANNOUNCE else 10
+    if msg_type == PTP_MSG_ANNOUNCE:
+        body_len = 30  # 10B originTimestamp + 20B Announce fields = 64B PTP PDU (IEEE 1588-2008 Table 25)
+    elif msg_type == PTP_MSG_DELAY_RESP:
+        body_len = 20  # 10B receiveTimestamp + 10B requestingPortIdentity = 54B PTP PDU (IEEE 1588-2008 Table 28)
+    else:
+        body_len = 10  # 44B PTP PDU (Sync, Delay_Req, Follow_Up)
     ptp_len = 34 + body_len
-    # 34-byte IEEE 1588v2 PTPv2 Common Header (1+1+2+1+1+1+1+8+4+8+2+2+1+1 = 34 B)
+
+    # IEEE 1588-2008 Table 23 controlField values
+    ctrl_map = {
+        PTP_MSG_SYNC: 0x00,
+        PTP_MSG_DELAY_REQ: 0x01,
+        PTP_MSG_FOLLOW_UP: 0x02,
+        PTP_MSG_DELAY_RESP: 0x03,
+        PTP_MSG_ANNOUNCE: 0x05,
+    }
+    flag_b0 = 0x02 if (msg_type == PTP_MSG_SYNC and two_step_sync) else 0x00
+    flag_b1 = 0x08 if (msg_type == PTP_MSG_ANNOUNCE) else 0x00  # ptpTimescale = True
+    gm_clock_id = b"\x00\x0A\x35\xFF\xFE\x06\x72\x00"
+    oru_clock_id = b"\x00\x1B\x21\xFF\xFE\xAA\x55\x01"
+    src_clock_id = oru_clock_id if msg_type == PTP_MSG_DELAY_REQ else gm_clock_id
+
+    # 34-byte IEEE 1588v2 PTPv2 Common Header (majorSdoId=0x0 for ITU-T G.8275.1 Telecom Profile)
     ptp_hdr = struct.pack(
         "!BBHBBBBqI8sHHBb",
-        0x10 | (msg_type & 0x0F),  # transportSpecific=1 (802.1AS/G.8275.1), messageType
+        msg_type & 0x0F,
         0x02,                      # versionPTP = 2
         ptp_len,
         domain_number & 0xFF,
         0,
-        0x02 if msg_type == PTP_MSG_SYNC else 0x00,  # twoStepFlag
-        0,
+        flag_b0,
+        flag_b1,
         0,                         # correctionField (64-bit sub-ns)
         0,
-        b"\x00\x0A\x35\xFF\xFE\x06\x72\x00",
+        src_clock_id,
         1,                         # sourcePortIdentity.portNumber
         seq_id & 0xFFFF,
-        0x00 if msg_type == PTP_MSG_SYNC else 0x05,
+        ctrl_map.get(msg_type, 0x05),
         -4,                        # logMessageInterval (16 pkt/s)
     )
     ts_10b = struct.pack("!HI", sec_hi, sec_lo) + struct.pack("!I", nsec)
     if msg_type == PTP_MSG_ANNOUNCE:
-        # 10B originTimestamp + 10B Grandmaster Announce fields including gmClockClass at byte 13
-        ann_ext = struct.pack("!HBBIH", 37, 0, 128, (clock_class << 24) | (0x21 << 16) | 0x4E5D, 1)
+        # 20B Announce suffix: currentUtcOffset(2B), reserved(1B), gmPriority1(1B), gmClockQuality(4B @ frame byte 66),
+        #                      gmPriority2(1B), gmIdentity(8B), stepsRemoved(2B), timeSource(1B = 0x20 GPS)
+        ann_ext = struct.pack(
+            "!HBBIB8sHB",
+            37,
+            0,
+            128,
+            ((clock_class & 0xFF) << 24) | (0x21 << 16) | 0x4E5D,
+            128,
+            gm_clock_id,
+            0,
+            0x20,
+        )
         payload = ptp_hdr + ts_10b + ann_ext
+    elif msg_type == PTP_MSG_DELAY_RESP:
+        req_port_id = struct.pack("!8sH", oru_clock_id, 1)
+        payload = ptp_hdr + ts_10b + req_port_id
     else:
         payload = ptp_hdr + ts_10b
-    # Pad to 64-byte minimum Ethernet frame (and 16-byte 128-bit AXIS boundary = 64 or 80 B)
+
+    # Pad to 64-byte minimum Ethernet frame (and 16-byte 128-bit AXIS boundary = 64, 80, or 96 B)
     total = l2_hdr + payload
     rem = (-len(total)) % 16
     if len(total) + rem < 64:

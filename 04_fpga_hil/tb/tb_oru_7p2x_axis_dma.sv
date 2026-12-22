@@ -405,7 +405,7 @@ module tb_oru_7p2x_axis_dma;
         // =====================================================================
         for (idx_b = 0; idx_b < 80; idx_b = idx_b + 1) pkt_bytes[idx_b] = 8'h00;
         fill_l2_vlan_hdr(48'h011B19_000000, 16'h88F7);
-        pkt_bytes[18] = 8'h10; // Sync (msgType = 0x0)
+        pkt_bytes[18] = 8'h00; // Sync (ITU-T G.8275.1 majorSdoId=0, msgType=0x0)
         pkt_bytes[19] = 8'h02; // PTPv2
         pkt_bytes[22] = 8'd24; // ITU-T G.8275.1 domainNumber = 24
         pkt_bytes[48] = 8'h00; pkt_bytes[49] = 8'h2A; // seqId = 42
@@ -429,20 +429,22 @@ module tb_oru_7p2x_axis_dma;
         // Build C-Plane ST1 + ExtType=11 (slot=0, sym=2, 4 PRBs, BFW = 0.7071 + j*0.7071 = 5793 + j*5793)
         for (idx_b = 0; idx_b < 80; idx_b = idx_b + 1) pkt_bytes[idx_b] = 8'h00;
         fill_l2_vlan_hdr(48'h000A35_067200, 16'hAEFE);
-        pkt_bytes[18] = 8'h20; pkt_bytes[19] = 8'h02; // eCPRI C-Plane
-        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd24; // payloadSize = 24
+        pkt_bytes[18] = 8'h10; pkt_bytes[19] = 8'h02; // eCPRI rev=1 C-Plane
+        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd32; // payloadSize = 4 + 28
         pkt_bytes[22] = 8'h00; pkt_bytes[23] = 8'h01; // eAxC = 1
         pkt_bytes[24] = 8'h01; pkt_bytes[25] = 8'h80; // seq=1, E=1
-        pkt_bytes[26] = 8'h10; pkt_bytes[27] = 8'h01; // DL, frame=1
+        pkt_bytes[26] = 8'h90; pkt_bytes[27] = 8'h01; // DL (dataDirection=1), frame=1
         pkt_bytes[28] = 8'h00; pkt_bytes[29] = 8'h02; // slot=0, startSym=2
         pkt_bytes[30] = 8'h01; pkt_bytes[31] = 8'h01; // nSec=1, ST1
         pkt_bytes[32] = 8'h4F; pkt_bytes[33] = 8'h00; // AI-FH4 (iqW=4, meth=0xF)
         pkt_bytes[34] = 8'h00; pkt_bytes[35] = 8'h10; pkt_bytes[36] = 8'h00; // secId=1, rb=0, startPrb=0
         pkt_bytes[37] = 8'd4;  pkt_bytes[38] = 8'hFF; pkt_bytes[39] = 8'hF1; // numPrb=4, numSym=1
         pkt_bytes[40] = 8'h80; pkt_bytes[41] = 8'h07; // ef=1, beamId=7
-        pkt_bytes[42] = 8'h0B; pkt_bytes[43] = 8'h02; pkt_bytes[44] = 8'h00; pkt_bytes[45] = 8'h01; // ExtType=11, 1 port
-        pkt_bytes[46] = 8'h16; pkt_bytes[47] = 8'hA1; // BFW Re = +5793 (0x16A1)
-        pkt_bytes[48] = 8'h16; pkt_bytes[49] = 8'hA1; // BFW Im = +5793 (0x16A1)
+        // O-RAN.WG4.CUS.0 Table 7.7.11.1-1 ExtType=11 (extLen=3 words, disable/RAD=0, numBundPrb=4, bfwCompHdr=0, bundBeamId=7)
+        pkt_bytes[42] = 8'h0B; pkt_bytes[43] = 8'h00; pkt_bytes[44] = 8'h03; pkt_bytes[45] = 8'h00;
+        pkt_bytes[46] = 8'd4;  pkt_bytes[47] = 8'h00; pkt_bytes[48] = 8'h00; pkt_bytes[49] = 8'h07;
+        pkt_bytes[50] = 8'h16; pkt_bytes[51] = 8'hA1; // BFW Re = +5793 (0x16A1)
+        pkt_bytes[52] = 8'h16; pkt_bytes[53] = 8'hA1; // BFW Im = +5793 (0x16A1)
         send_byte_packet(64);
         repeat (15) @(posedge aclk);
 
@@ -458,11 +460,11 @@ module tb_oru_7p2x_axis_dma;
         out_beat = 0;
         for (idx_b = 0; idx_b < 112; idx_b = idx_b + 1) pkt_bytes[idx_b] = 8'h00;
         fill_l2_vlan_hdr(48'h000A35_067200, 16'hAEFE);
-        pkt_bytes[18] = 8'h20; pkt_bytes[19] = 8'h00; // eCPRI U-Plane
-        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd62;
+        pkt_bytes[18] = 8'h10; pkt_bytes[19] = 8'h00; // eCPRI rev=1 U-Plane
+        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd66;
         pkt_bytes[22] = 8'h00; pkt_bytes[23] = 8'h01; // eAxC = 1
         pkt_bytes[24] = 8'h00; pkt_bytes[25] = 8'h80; // seq=0, E=1, subSeq=0
-        pkt_bytes[26] = 8'h10; pkt_bytes[27] = 8'h01;
+        pkt_bytes[26] = 8'h90; pkt_bytes[27] = 8'h01; // DL (dataDirection=1)
         pkt_bytes[28] = 8'h00; pkt_bytes[29] = 8'h02; // slot=0, sym=2
         pkt_bytes[30] = 8'h00; pkt_bytes[31] = 8'h10; pkt_bytes[32] = 8'h00; // startPrb=0
         pkt_bytes[33] = 8'd4;  pkt_bytes[34] = 8'h4F; pkt_bytes[35] = 8'h00; // 4 PRBs, AI-FH4
@@ -511,11 +513,11 @@ module tb_oru_7p2x_axis_dma;
         axi_write(8'h38, 32'd250); // Back to ON_TIME
         for (idx_b = 0; idx_b < 80; idx_b = idx_b + 1) pkt_bytes[idx_b] = 8'h00;
         fill_l2_vlan_hdr(48'h000A35_067200, 16'hAEFE);
-        pkt_bytes[18] = 8'h20; pkt_bytes[19] = 8'h02; // C-Plane
-        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd24;
+        pkt_bytes[18] = 8'h10; pkt_bytes[19] = 8'h02; // C-Plane
+        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd28;
         pkt_bytes[22] = 8'h00; pkt_bytes[23] = 8'h01;
         pkt_bytes[24] = 8'h02; pkt_bytes[25] = 8'h80;
-        pkt_bytes[26] = 8'h90; pkt_bytes[27] = 8'h01; // UL, frame=1
+        pkt_bytes[26] = 8'h10; pkt_bytes[27] = 8'h01; // UL (dataDirection=0), frame=1
         pkt_bytes[28] = 8'h00; pkt_bytes[29] = 8'h03; // slot=0, startSym=3
         pkt_bytes[30] = 8'h01; pkt_bytes[31] = 8'h03; // nSec=1, ST3 (PRACH!)
         pkt_bytes[37] = 8'h91;                        // udCompHdr (BFP9)
@@ -530,9 +532,9 @@ module tb_oru_7p2x_axis_dma;
         out_beat = 0;
         for (idx_b = 0; idx_b < 32; idx_b = idx_b + 1) pkt_bytes[idx_b] = 8'h00;
         fill_l2_vlan_hdr(48'h000A35_067200, 16'hAEFE);
-        pkt_bytes[18] = 8'h20; pkt_bytes[19] = 8'h04; // UL Low-PHY Capture
+        pkt_bytes[18] = 8'h10; pkt_bytes[19] = 8'h04; // UL Low-PHY Capture
         pkt_bytes[22] = 8'h00; pkt_bytes[23] = 8'h01; // eAxC = 1
-        pkt_bytes[26] = 8'h90; pkt_bytes[28] = 8'h00; pkt_bytes[29] = 8'h03; // slot=0, sym=3
+        pkt_bytes[26] = 8'h10; pkt_bytes[28] = 8'h00; pkt_bytes[29] = 8'h03; // UL (dataDirection=0), slot=0, sym=3
         for (k_init = 0; k_init < 4096; k_init = k_init + 1) begin
             exp_w = $rtoi(4096.0 * $cos(2.0 * 3.141592653589793 * 23.0 * k_init / 4096.0));
             got_w = $rtoi(4096.0 * $sin(2.0 * 3.141592653589793 * 23.0 * k_init / 4096.0));
@@ -559,11 +561,11 @@ module tb_oru_7p2x_axis_dma;
         // =====================================================================
         for (idx_b = 0; idx_b < 80; idx_b = idx_b + 1) pkt_bytes[idx_b] = 8'h00;
         fill_l2_vlan_hdr(48'h000A35_067200, 16'hAEFE);
-        pkt_bytes[18] = 8'h20; pkt_bytes[19] = 8'h02;
-        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd16;
+        pkt_bytes[18] = 8'h10; pkt_bytes[19] = 8'h02;
+        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd20;
         pkt_bytes[22] = 8'h00; pkt_bytes[23] = 8'h01;
         pkt_bytes[24] = 8'h03; pkt_bytes[25] = 8'h80;
-        pkt_bytes[26] = 8'h10; pkt_bytes[27] = 8'h01;
+        pkt_bytes[26] = 8'h90; pkt_bytes[27] = 8'h01; // DL (dataDirection=1)
         pkt_bytes[28] = 8'h00; pkt_bytes[29] = 8'h04; // slot=0, startSym=4
         pkt_bytes[30] = 8'h01; pkt_bytes[31] = 8'h01; // ST1
         pkt_bytes[32] = 8'h4F; pkt_bytes[33] = 8'h00;
@@ -576,11 +578,11 @@ module tb_oru_7p2x_axis_dma;
         out_beat = 0;
         for (idx_b = 0; idx_b < 80; idx_b = idx_b + 1) pkt_bytes[idx_b] = 8'h00;
         fill_l2_vlan_hdr(48'h000A35_067200, 16'hAEFE);
-        pkt_bytes[18] = 8'h20; pkt_bytes[19] = 8'h00;
-        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd36;
+        pkt_bytes[18] = 8'h10; pkt_bytes[19] = 8'h00;
+        pkt_bytes[20] = 8'h00; pkt_bytes[21] = 8'd40;
         pkt_bytes[22] = 8'h00; pkt_bytes[23] = 8'h01;
         pkt_bytes[24] = 8'h02; pkt_bytes[25] = 8'h80;
-        pkt_bytes[26] = 8'h10; pkt_bytes[27] = 8'h01;
+        pkt_bytes[26] = 8'h90; pkt_bytes[27] = 8'h01; // DL (dataDirection=1)
         pkt_bytes[28] = 8'h00; pkt_bytes[29] = 8'h04; // slot=0, sym=4
         pkt_bytes[30] = 8'h00; pkt_bytes[31] = 8'h18; pkt_bytes[32] = 8'h00; // secId=1, rb=1 (bit 3 of byte 31!)
         pkt_bytes[33] = 8'd2;  pkt_bytes[34] = 8'h4F; pkt_bytes[35] = 8'h00; // 2 even PRBs (PRB 0 & PRB 2)

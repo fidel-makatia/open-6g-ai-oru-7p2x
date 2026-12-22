@@ -1,71 +1,323 @@
 module o-ran-wg4-core-bundle {
   yang-version 1.1;
   namespace "urn:o-ran:wg4-core:17.0";
-  prefix "oran-wg4";
+  prefix oran-wg4;
 
-  organization "O-RAN Alliance WG4 M-Plane Compatible Schema Subset (BSD/Apache Clean-Room)";
+  organization
+    "Open-6G AI-O-RU Project (O-RAN WG4 M-Plane Clean-Room Schema)";
+  contact
+    "Web:   <https://github.com/fidel-makatia/open-6g-ai-oru-7p2x>
+     Email: <fidelmakatia@gmail.com>";
   description
-    "Clean-room YANG 1.1 schema descriptors covering o-ran-uplane-conf, o-ran-sync,
-     o-ran-delay-management, o-ran-performance-management, o-ran-fm,
-     o-ran-software-management, o-ran-supervision, o-ran-usermgmt,
+    "Clean-room YANG 1.1 schema descriptors covering o-ran-uplane-conf,
+     o-ran-sync, o-ran-delay-management, o-ran-performance-management,
+     o-ran-fm, o-ran-software-management, o-ran-supervision, o-ran-usermgmt,
      o-ran-operations, o-ran-troubleshooting, and o-ran-trace for automated
-     O-RAN.WG4.CONF.0-R004-v11.00 M-Plane conformance verification.";
+     O-RAN.WG4.CONF.0-R004-v11.00 M-Plane conformance verification.
 
-  revision "2026-12-20" {
-    description "v2.0.0 — Complete 28-ID WG4 M-Plane Conformance Schema.";
+     Copyright (c) 2026 Fidel Makatia. Licensed under Apache-2.0.";
+
+  revision 2026-12-21 {
+    description
+      "v2.1.0 — Full RFC 7950 / RFC 8407 pyang --strict --lint compliant
+       28-ID WG4 M-Plane Conformance Schema.";
+    reference
+      "O-RAN.WG4.MP.0-R004-v15.00 and O-RAN.WG4.CONF.0-R004-v11.00";
   }
 
   container uplane-conf {
+    description
+      "Top-level O-RAN Split-7.2x User-Plane carrier and eAxC endpoint
+       configuration container.";
+
     list tx-array-carriers {
       key "name";
-      leaf name { type string; }
-      leaf absolute-frequency-center { type uint32; }
-      leaf center-of-channel-bandwidth { type uint64; }
-      leaf channel-bandwidth { type uint64; }
-      leaf active { type enumeration { enum INACTIVE; enum SLEEP; enum ACTIVE; } }
-      leaf scs { type enumeration { enum KHZ_15; enum KHZ_30; enum KHZ_60; enum KHZ_120; } }
-      leaf gain { type decimal64 { fraction-digits 4; } }
+      description
+        "Downlink transmit array carrier parameters.";
+      leaf name {
+        type string;
+        description
+          "Unique identifier of the downlink transmit array carrier.";
+      }
+      leaf absolute-frequency-center {
+        type uint32;
+        description
+          "3GPP NR-ARFCN center frequency of the downlink carrier.";
+      }
+      leaf center-of-channel-bandwidth {
+        type uint64;
+        units "Hz";
+        description
+          "Center frequency of the downlink channel bandwidth in Hz.";
+      }
+      leaf channel-bandwidth {
+        type uint64;
+        units "Hz";
+        description
+          "Configured downlink channel bandwidth in Hz.";
+      }
+      leaf active {
+        type enumeration {
+          enum INACTIVE {
+            description
+              "Carrier disabled; RF PA and digital TX chain muted.";
+          }
+          enum SLEEP {
+            description
+              "Carrier in energy-saving sleep state.";
+          }
+          enum ACTIVE {
+            description
+              "Carrier actively radiating scheduled downlink symbols.";
+          }
+        }
+        description
+          "Administrative activation state of the transmit array carrier.";
+      }
+      leaf scs {
+        type enumeration {
+          enum KHZ_15 {
+            description
+              "15 kHz OFDM subcarrier spacing (numerology mu = 0).";
+          }
+          enum KHZ_30 {
+            description
+              "30 kHz OFDM subcarrier spacing (numerology mu = 1).";
+          }
+          enum KHZ_60 {
+            description
+              "60 kHz OFDM subcarrier spacing (numerology mu = 2).";
+          }
+          enum KHZ_120 {
+            description
+              "120 kHz OFDM subcarrier spacing (numerology mu = 3).";
+          }
+        }
+        description
+          "3GPP NR OFDM subcarrier spacing of the transmit carrier.";
+      }
+      leaf gain {
+        type decimal64 {
+          fraction-digits 4;
+        }
+        units "dB";
+        description
+          "Configured digital + RF transmit gain in dB.";
+      }
     }
+
     list rx-array-carriers {
       key "name";
-      leaf name { type string; }
-      leaf channel-bandwidth { type uint64; }
-      leaf active { type enumeration { enum INACTIVE; enum SLEEP; enum ACTIVE; } }
-      leaf scs { type enumeration { enum KHZ_15; enum KHZ_30; enum KHZ_60; enum KHZ_120; } }
+      description
+        "Uplink receive array carrier parameters.";
+      leaf name {
+        type string;
+        description
+          "Unique identifier of the uplink receive array carrier.";
+      }
+      leaf channel-bandwidth {
+        type uint64;
+        units "Hz";
+        description
+          "Configured uplink channel bandwidth in Hz.";
+      }
+      leaf active {
+        type enumeration {
+          enum INACTIVE {
+            description
+              "Uplink carrier disabled.";
+          }
+          enum SLEEP {
+            description
+              "Uplink carrier in energy-saving sleep state.";
+          }
+          enum ACTIVE {
+            description
+              "Uplink carrier actively capturing and demodulating symbols.";
+          }
+        }
+        description
+          "Administrative activation state of the receive array carrier.";
+      }
+      leaf scs {
+        type enumeration {
+          enum KHZ_15 {
+            description
+              "15 kHz OFDM subcarrier spacing (numerology mu = 0).";
+          }
+          enum KHZ_30 {
+            description
+              "30 kHz OFDM subcarrier spacing (numerology mu = 1).";
+          }
+          enum KHZ_60 {
+            description
+              "60 kHz OFDM subcarrier spacing (numerology mu = 2).";
+          }
+          enum KHZ_120 {
+            description
+              "120 kHz OFDM subcarrier spacing (numerology mu = 3).";
+          }
+        }
+        description
+          "3GPP NR OFDM subcarrier spacing of the receive carrier.";
+      }
     }
+
     list low-level-tx-endpoints {
       key "name";
-      leaf name { type string; }
-      leaf eaxc-id { type uint16; }
-      leaf compression-method { type string; }
-      leaf iq-bitwidth { type uint8; }
+      description
+        "Downlink Split-7.2x eCPRI eAxC endpoints and IQ compression settings.";
+      leaf name {
+        type string;
+        description
+          "Unique name of the low-level downlink endpoint.";
+      }
+      leaf eaxc-id {
+        type uint16;
+        description
+          "16-bit eCPRI Extended Antenna-Carrier (eAxC) identifier.";
+      }
+      leaf compression-method {
+        type string;
+        description
+          "Configured WG4 IQ compression method (UNC16, BFP14, BFP9, MULAW8, AI-FH4).";
+      }
+      leaf iq-bitwidth {
+        type uint8;
+        units "bits";
+        description
+          "Compressed in-phase / quadrature sample bitwidth (4..16).";
+      }
     }
+
     list low-level-rx-endpoints {
       key "name";
-      leaf name { type string; }
-      leaf eaxc-id { type uint16; }
-      leaf compression-method { type string; }
-      leaf iq-bitwidth { type uint8; }
+      description
+        "Uplink Split-7.2x eCPRI eAxC endpoints and IQ compression settings.";
+      leaf name {
+        type string;
+        description
+          "Unique name of the low-level uplink endpoint.";
+      }
+      leaf eaxc-id {
+        type uint16;
+        description
+          "16-bit eCPRI Extended Antenna-Carrier (eAxC) identifier.";
+      }
+      leaf compression-method {
+        type string;
+        description
+          "Configured WG4 IQ compression method (UNC16, BFP14, BFP9, MULAW8, AI-FH4).";
+      }
+      leaf iq-bitwidth {
+        type uint8;
+        units "bits";
+        description
+          "Compressed in-phase / quadrature sample bitwidth (4..16).";
+      }
     }
   }
 
   container sync {
+    description
+      "O-RAN WG4 S-Plane IEEE 1588v2 / ITU-T G.8275.1 synchronization container.";
+
     container sync-status {
       config false;
-      leaf sync-state { type enumeration { enum LOCKED; enum HOLDOVER; enum FREERUN; } }
-      leaf ptp-clock-class { type uint8; }
-      leaf ptp-offset-ns { type decimal64 { fraction-digits 3; } }
+      description
+        "Read-only S-Plane PTP / SyncE lock state and timing offset telemetry.";
+      leaf sync-state {
+        type enumeration {
+          enum LOCKED {
+            description
+              "PHC servo phase- and frequency-locked to PTP Grandmaster.";
+          }
+          enum HOLDOVER {
+            description
+              "Operating within hardware-guarded ITU-T G.8275.1 holdover spec.";
+          }
+          enum FREERUN {
+            description
+              "Local oscillator free-running outside holdover specification.";
+          }
+        }
+        description
+          "Current O-RU S-Plane synchronization state.";
+      }
+      leaf ptp-clock-class {
+        type uint8;
+        description
+          "Current ITU-T G.8275.1 PTP clockClass (6=locked, 7=holdover, 248=freerun).";
+      }
+      leaf ptp-offset-ns {
+        type decimal64 {
+          fraction-digits 3;
+        }
+        units "nanoseconds";
+        description
+          "Measured PHC timing error relative to the PTP Grandmaster in ns.";
+      }
     }
   }
 
   container delay-management {
-    leaf t2a-min-up-ns { type uint32; default 70000; }
-    leaf t2a-max-up-ns { type uint32; default 390000; }
-    leaf t2a-min-cp-dl-ns { type uint32; default 200000; }
-    leaf t2a-max-cp-dl-ns { type uint32; default 556000; }
-    leaf t2a-min-cp-ul-ns { type uint32; default 180000; }
-    leaf t2a-max-cp-ul-ns { type uint32; default 522000; }
-    leaf ta3-min-ns { type uint32; default 40000; }
-    leaf ta3-max-ns { type uint32; default 450000; }
+    description
+      "O-RAN WG4 Split-7.2x Delay-Management reception and transmission windows.";
+    leaf t2a-min-up-ns {
+      type uint32;
+      units "nanoseconds";
+      default "70000";
+      description
+        "Minimum downlink U-Plane packet reception lead time before air transmission.";
+    }
+    leaf t2a-max-up-ns {
+      type uint32;
+      units "nanoseconds";
+      default "390000";
+      description
+        "Maximum downlink U-Plane packet reception lead time before air transmission.";
+    }
+    leaf t2a-min-cp-dl-ns {
+      type uint32;
+      units "nanoseconds";
+      default "200000";
+      description
+        "Minimum downlink C-Plane packet reception lead time before air transmission.";
+    }
+    leaf t2a-max-cp-dl-ns {
+      type uint32;
+      units "nanoseconds";
+      default "556000";
+      description
+        "Maximum downlink C-Plane packet reception lead time before air transmission.";
+    }
+    leaf t2a-min-cp-ul-ns {
+      type uint32;
+      units "nanoseconds";
+      default "180000";
+      description
+        "Minimum uplink C-Plane grant reception lead time before air reception.";
+    }
+    leaf t2a-max-cp-ul-ns {
+      type uint32;
+      units "nanoseconds";
+      default "522000";
+      description
+        "Maximum uplink C-Plane grant reception lead time before air reception.";
+    }
+    leaf ta3-min-ns {
+      type uint32;
+      units "nanoseconds";
+      default "40000";
+      description
+        "Minimum uplink U-Plane packet transmission delay after air reception.";
+    }
+    leaf ta3-max-ns {
+      type uint32;
+      units "nanoseconds";
+      default "450000";
+      description
+        "Maximum uplink U-Plane packet transmission delay after air reception.";
+    }
   }
 }

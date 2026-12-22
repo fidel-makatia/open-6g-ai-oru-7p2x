@@ -46,7 +46,7 @@ def build_ecpri_cplane_type1_packet(
 ) -> bytes:
     """Construct a standard O-RAN.WG4.CUS.0 eCPRI v2.0 C-Plane Section Type 1 packet (8B eCPRI + 16B Type-1)."""
     ud_comp_hdr = (((iq_width & 0xF) << 4) | (comp_meth & 0xF)) & 0xFF
-    dir_ver = ((1 if data_direction_ul else 0) << 7) | (0x1 << 4)
+    dir_ver = ((0 if data_direction_ul else 1) << 7) | (0x1 << 4)
     sub_slot = ((subframe_id & 0xF) << 4) | ((slot_id >> 2) & 0xF)
     slot_sym = ((slot_id & 0x3) << 6) | (start_symbol_id & 0x3F)
 
@@ -70,8 +70,8 @@ def build_ecpri_cplane_type1_packet(
     sec_entry = struct.pack("!BBBBHH", b0, b1, b2, num_prbc & 0xFF, re_numsym, ef_beam)
 
     payload = app_hdr + sec_entry
-    # 8-byte eCPRI Transport Header: rev=0x20 (v2.0, C=0), msgType=0x02 (Real-Time Control), payloadSize, pcId, seqId
-    ecpri_hdr = struct.pack("!BBHHH", 0x20, 0x02, len(payload), pc_id & 0xFFFF, seq_id & 0xFFFF)
+    # 8-byte eCPRI Header: rev=0x10 (eCPRI protocol rev 1 per eCPRI v2.0 Table 2 & srsRAN/OCUDU), msgType=0x02, payloadSize (includes 4B Rtcid+Seqid)
+    ecpri_hdr = struct.pack("!BBHHH", 0x10, 0x02, len(payload) + 4, pc_id & 0xFFFF, seq_id & 0xFFFF)
     return ecpri_hdr + payload
 
 
@@ -225,7 +225,7 @@ def build_ecpri_uplane_packet(
 ) -> bytes:
     """Pack compressed PRBs into a byte-exact O-RAN.WG4.CUS.0 eCPRI U-Plane packet."""
     n_prb = int(len(exponents))
-    dir_ver = ((1 if data_direction_ul else 0) << 7) | (0x1 << 4)
+    dir_ver = ((0 if data_direction_ul else 1) << 7) | (0x1 << 4)
     sub_slot = ((subframe_id & 0xF) << 4) | ((slot_id >> 2) & 0xF)
     slot_sym = ((slot_id & 0x3) << 6) | (symbol_id & 0x3F)
     ud_comp_hdr = (((iq_width & 0xF) << 4) | (comp_meth & 0xF)) & 0xFF
@@ -254,15 +254,16 @@ def build_ecpri_uplane_packet(
         prb_chunks.append(exp_byte + bytes(out_b))
 
     payload = app_hdr + sec_hdr + b"".join(prb_chunks)
-    ecpri_hdr = struct.pack("!BBHHH", 0x20, 0x00, len(payload), pc_id & 0xFFFF, seq_id & 0xFFFF)
+    ecpri_hdr = struct.pack("!BBHHH", 0x10, 0x00, len(payload) + 4, pc_id & 0xFFFF, seq_id & 0xFFFF)
     return ecpri_hdr + payload
 
 
 def parse_ecpri_uplane_packet(pkt: bytes) -> dict[str, Any]:
-    """Parse and validate an O-RAN.WG4.CUS.0 eCPRI v2.0 U-Plane packet header & compressed PRB payload."""
+    """Parse and validate an O-RAN.WG4.CUS.0 eCPRI U-Plane packet header & compressed PRB payload."""
     rev, msg_type, plen, pc_id, seq_id = struct.unpack("!BBHHH", pkt[:8])
-    assert (rev >> 4) == 2 and msg_type == 0x00, "Invalid eCPRI v2.0 U-Plane header"
-    body = pkt[8 : 8 + plen]
+    assert (rev >> 4) in (1, 2) and msg_type == 0x00, "Invalid eCPRI U-Plane header"
+    body_len = (plen - 4) if (plen >= 14 and (4 + plen) <= len(pkt)) else plen
+    body = pkt[8 : 8 + body_len]
     dir_ver, frame_id, sub_slot, slot_sym = struct.unpack("!BBBB", body[:4])
     b0, b1, b2, n_prb, ud_comp_hdr, _ = struct.unpack("!BBBBBB", body[4:10])
     w0 = (b0 << 16) | (b1 << 8) | b2
@@ -275,7 +276,7 @@ def parse_ecpri_uplane_packet(pkt: bytes) -> dict[str, Any]:
         "ecpri_version": rev >> 4,
         "pc_id": pc_id,
         "seq_id": seq_id,
-        "is_uplink": bool((dir_ver >> 7) & 1),
+        "is_uplink": not bool((dir_ver >> 7) & 1),
         "frame_id": frame_id,
         "subframe_id": (sub_slot >> 4) & 0xF,
         "slot_id": ((sub_slot & 0xF) << 2) | ((slot_sym >> 6) & 0x3),

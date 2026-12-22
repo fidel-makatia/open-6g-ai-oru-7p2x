@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version      : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date              : Sun Dec 20 13:15:40 2026
+| Date              : Mon Dec 21 18:23:12 2026
 | Host              : Makatia running 64-bit major release  (build 9200)
 | Command           : report_timing_summary -file C:/Users/fidel/.gemini/antigravity/scratch/open-6g-ai-oru-7p2x/04_fpga_hil/export/timing_post_impl.rpt
 | Design            : sys_wrapper
@@ -143,7 +143,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      0.493        0.000                      0                92004        0.010        0.000                      0                92004        1.833        0.000                       0                 22919  
+      0.228        0.000                      0                91692        0.010        0.000                      0                91692        1.833        0.000                       0                 22602  
 
 
 All user specified timing constraints are met.
@@ -166,7 +166,7 @@ clk_pl_0  {0.000 3.333}        6.666           150.015
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk_pl_0            0.493        0.000                      0                92004        0.010        0.000                      0                92004        1.833        0.000                       0                 22919  
+clk_pl_0            0.228        0.000                      0                91692        0.010        0.000                      0                91692        1.833        0.000                       0                 22602  
 
 
 ------------------------------------------------------------------------------------------------
@@ -197,7 +197,7 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  clk_pl_0
   To Clock:  clk_pl_0
 
-Setup :            0  Failing Endpoints,  Worst Slack        0.493ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.228ns,  Total Violation        0.000ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.010ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        1.833ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
@@ -205,26 +205,26 @@ PW    :            0  Failing Endpoints,  Worst Slack        1.833ns,  Total Vio
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.493ns  (required time - arrival time)
+Slack (MET) :             0.228ns  (required time - arrival time)
   Source:                 sys_i/oru_top/inst/u_ai_oru_7p2x_core/r_s9_ci_reg_reg[0][5]/C
                             (rising edge-triggered cell FDRE clocked by clk_pl_0  {rise@0.000ns fall@3.333ns period=6.666ns})
-  Destination:            sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_6_psdsp_1/D
+  Destination:            sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_14_psdsp_1/D
                             (rising edge-triggered cell FDRE clocked by clk_pl_0  {rise@0.000ns fall@3.333ns period=6.666ns})
   Path Group:             clk_pl_0
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            6.666ns  (clk_pl_0 rise@6.666ns - clk_pl_0 rise@0.000ns)
-  Data Path Delay:        5.912ns  (logic 3.582ns (60.585%)  route 2.330ns (39.415%))
-  Logic Levels:           22  (CARRY8=6 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT2=3 LUT3=2 LUT5=1 LUT6=2)
-  Clock Path Skew:        -0.147ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    1.701ns = ( 8.367 - 6.666 ) 
-    Source Clock Delay      (SCD):    2.007ns
-    Clock Pessimism Removal (CPR):    0.159ns
+  Data Path Delay:        6.126ns  (logic 3.676ns (60.008%)  route 2.450ns (39.992%))
+  Logic Levels:           21  (CARRY8=6 DSP_A_B_DATA=1 DSP_ALU=2 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=2 DSP_PREADD_DATA=1 LUT2=2 LUT3=1 LUT4=1 LUT5=1 LUT6=2)
+  Clock Path Skew:        -0.198ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.715ns = ( 8.381 - 6.666 ) 
+    Source Clock Delay      (SCD):    2.010ns
+    Clock Pessimism Removal (CPR):    0.097ns
   Clock Uncertainty:      0.139ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
     Discrete Jitter          (DJ):    0.268ns
     Phase Error              (PE):    0.000ns
-  Clock Net Delay (Source):      1.808ns (routing 0.591ns, distribution 1.217ns)
-  Clock Net Delay (Destination): 1.541ns (routing 0.533ns, distribution 1.008ns)
+  Clock Net Delay (Source):      1.811ns (routing 0.591ns, distribution 1.220ns)
+  Clock Net Delay (Destination): 1.555ns (routing 0.533ns, distribution 1.022ns)
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -234,79 +234,76 @@ Slack (MET) :             0.493ns  (required time - arrival time)
                          net (fo=1, routed)           0.171     0.171    sys_i/psu/inst/pl_clk_unbuffered[0]
     BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
                                                       0.028     0.199 r  sys_i/psu/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
-    X0Y1 (CLOCK_ROOT)    net (fo=23905, routed)       1.808     2.007    sys_i/oru_top/inst/u_ai_oru_7p2x_core/aclk
-    SLICE_X41Y136        FDRE                                         r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/r_s9_ci_reg_reg[0][5]/C
+    X0Y1 (CLOCK_ROOT)    net (fo=23588, routed)       1.811     2.010    sys_i/oru_top/inst/u_ai_oru_7p2x_core/aclk
+    SLICE_X38Y127        FDRE                                         r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/r_s9_ci_reg_reg[0][5]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X41Y136        FDRE (Prop_DFF_SLICEL_C_Q)
-                                                      0.079     2.086 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/r_s9_ci_reg_reg[0][5]/Q
-                         net (fo=5, routed)           0.069     2.155    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3_0[5]
-    SLICE_X41Y136        LUT6 (Prop_F6LUT_SLICEL_I0_O)
-                                                      0.148     2.303 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_23/O
-                         net (fo=6, routed)           0.047     2.350    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_23_n_0
-    SLICE_X41Y136        LUT6 (Prop_H6LUT_SLICEL_I3_O)
-                                                      0.051     2.401 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_21/O
-                         net (fo=7, routed)           0.100     2.501    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_21_n_0
-    SLICE_X42Y136        LUT5 (Prop_G6LUT_SLICEM_I2_O)
-                                                      0.052     2.553 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_20/O
-                         net (fo=10, routed)          0.104     2.657    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_20_n_0
-    SLICE_X42Y137        LUT2 (Prop_E6LUT_SLICEM_I1_O)
-                                                      0.037     2.694 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_27/O
-                         net (fo=1, routed)           0.189     2.883    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_27_n_0
-    SLICE_X41Y137        CARRY8 (Prop_CARRY8_SLICEL_DI[0]_CO[7])
-                                                      0.131     3.014 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_25/CO[7]
-                         net (fo=1, routed)           0.026     3.040    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_25_n_0
-    SLICE_X41Y138        CARRY8 (Prop_CARRY8_SLICEL_CI_CO[0])
-                                                      0.052     3.092 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_19/CO[0]
-                         net (fo=17, routed)          0.188     3.280    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/ci0_neg1
-    SLICE_X41Y135        LUT3 (Prop_G6LUT_SLICEL_I0_O)
-                                                      0.035     3.315 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_16/O
-                         net (fo=4, routed)           0.268     3.583    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/B[1]
-    DSP48E2_X4Y54        DSP_A_B_DATA (Prop_DSP_A_B_DATA_DSP48E2_B[1]_B2_DATA[1])
-                                                      0.151     3.734 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_A_B_DATA_INST/B2_DATA[1]
-                         net (fo=1, routed)           0.000     3.734    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_A_B_DATA.B2_DATA<1>
-    DSP48E2_X4Y54        DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_DSP48E2_B2_DATA[1]_B2B1[1])
-                                                      0.073     3.807 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_PREADD_DATA_INST/B2B1[1]
-                         net (fo=1, routed)           0.000     3.807    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_PREADD_DATA.B2B1<1>
-    DSP48E2_X4Y54        DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_DSP48E2_B2B1[1]_V[32])
-                                                      0.609     4.416 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_MULTIPLIER_INST/V[32]
-                         net (fo=1, routed)           0.000     4.416    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_MULTIPLIER.V<32>
-    DSP48E2_X4Y54        DSP_M_DATA (Prop_DSP_M_DATA_DSP48E2_V[32]_V_DATA[32])
-                                                      0.046     4.462 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_M_DATA_INST/V_DATA[32]
-                         net (fo=1, routed)           0.000     4.462    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_M_DATA.V_DATA<32>
-    DSP48E2_X4Y54        DSP_ALU (Prop_DSP_ALU_DSP48E2_V_DATA[32]_ALU_OUT[47])
-                                                      0.571     5.033 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_ALU_INST/ALU_OUT[47]
-                         net (fo=1, routed)           0.000     5.033    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_ALU.ALU_OUT<47>
-    DSP48E2_X4Y54        DSP_OUTPUT (Prop_DSP_OUTPUT_DSP48E2_ALU_OUT[47]_PCOUT[47])
-                                                      0.122     5.155 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__0/DSP_OUTPUT_INST/PCOUT[47]
-                         net (fo=1, routed)           0.014     5.169    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__1/PCIN[47]
-    DSP48E2_X4Y55        DSP_ALU (Prop_DSP_ALU_DSP48E2_PCIN[47]_ALU_OUT[3])
-                                                      0.546     5.715 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__1/DSP_ALU_INST/ALU_OUT[3]
-                         net (fo=1, routed)           0.000     5.715    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__1/DSP_ALU.ALU_OUT<3>
-    DSP48E2_X4Y55        DSP_OUTPUT (Prop_DSP_OUTPUT_DSP48E2_ALU_OUT[3]_P[3])
-                                                      0.109     5.824 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__1/DSP_OUTPUT_INST/P[3]
-                         net (fo=2, routed)           0.304     6.128    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__1_n_102
-    SLICE_X40Y136        LUT2 (Prop_E6LUT_SLICEM_I0_O)
-                                                      0.100     6.228 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_35/O
-                         net (fo=1, routed)           0.014     6.242    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_35_n_0
-    SLICE_X40Y136        CARRY8 (Prop_CARRY8_SLICEM_S[4]_CO[7])
-                                                      0.156     6.398 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_20/CO[7]
-                         net (fo=1, routed)           0.026     6.424    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_20_n_0
-    SLICE_X40Y137        CARRY8 (Prop_CARRY8_SLICEM_CI_O[4])
-                                                      0.086     6.510 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_17/O[4]
-                         net (fo=5, routed)           0.548     7.058    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_17_n_11
-    SLICE_X35Y137        LUT2 (Prop_A6LUT_SLICEL_I1_O)
-                                                      0.149     7.207 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_57/O
-                         net (fo=1, routed)           0.009     7.216    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_57_n_0
-    SLICE_X35Y137        CARRY8 (Prop_CARRY8_SLICEL_S[0]_CO[7])
-                                                      0.190     7.406 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_30/CO[7]
-                         net (fo=1, routed)           0.026     7.432    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_30_n_0
-    SLICE_X35Y138        CARRY8 (Prop_CARRY8_SLICEL_CI_CO[0])
-                                                      0.052     7.484 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_19/CO[0]
-                         net (fo=16, routed)          0.230     7.714    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_010_in
-    SLICE_X34Y136        LUT3 (Prop_F6LUT_SLICEM_I0_O)
-                                                      0.037     7.751 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_6/O
-                         net (fo=2, routed)           0.168     7.919    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s10_pi_reg_reg[8][10]
-    SLICE_X33Y136        FDRE                                         r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_6_psdsp_1/D
+    SLICE_X38Y127        FDRE (Prop_HFF_SLICEL_C_Q)
+                                                      0.079     2.089 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/r_s9_ci_reg_reg[0][5]/Q
+                         net (fo=5, routed)           0.109     2.198    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3_0[5]
+    SLICE_X38Y126        LUT6 (Prop_A6LUT_SLICEL_I0_O)
+                                                      0.149     2.347 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_23/O
+                         net (fo=6, routed)           0.151     2.498    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_23_n_0
+    SLICE_X38Y130        LUT6 (Prop_D6LUT_SLICEL_I3_O)
+                                                      0.036     2.534 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_21/O
+                         net (fo=7, routed)           0.062     2.595    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_21_n_0
+    SLICE_X38Y130        LUT5 (Prop_B6LUT_SLICEL_I2_O)
+                                                      0.124     2.719 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_20/O
+                         net (fo=10, routed)          0.111     2.830    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_20_n_0
+    SLICE_X38Y129        LUT2 (Prop_E6LUT_SLICEL_I1_O)
+                                                      0.123     2.953 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_27/O
+                         net (fo=1, routed)           0.188     3.141    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_27_n_0
+    SLICE_X38Y128        CARRY8 (Prop_CARRY8_SLICEL_DI[0]_CO[7])
+                                                      0.131     3.272 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_25/CO[7]
+                         net (fo=1, routed)           0.026     3.298    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_25_n_0
+    SLICE_X38Y129        CARRY8 (Prop_CARRY8_SLICEL_CI_CO[0])
+                                                      0.052     3.350 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_19/CO[0]
+                         net (fo=17, routed)          0.172     3.522    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/ci0_neg1
+    SLICE_X39Y129        LUT4 (Prop_B6LUT_SLICEM_I0_O)
+                                                      0.149     3.671 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03_i_15/O
+                         net (fo=4, routed)           0.234     3.905    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/B[2]
+    DSP48E2_X3Y51        DSP_A_B_DATA (Prop_DSP_A_B_DATA_DSP48E2_B[2]_B2_DATA[2])
+                                                      0.151     4.056 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_A_B_DATA_INST/B2_DATA[2]
+                         net (fo=1, routed)           0.000     4.056    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_A_B_DATA.B2_DATA<2>
+    DSP48E2_X3Y51        DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_DSP48E2_B2_DATA[2]_B2B1[2])
+                                                      0.073     4.129 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_PREADD_DATA_INST/B2B1[2]
+                         net (fo=1, routed)           0.000     4.129    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_PREADD_DATA.B2B1<2>
+    DSP48E2_X3Y51        DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_DSP48E2_B2B1[2]_V[32])
+                                                      0.609     4.738 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_MULTIPLIER_INST/V[32]
+                         net (fo=1, routed)           0.000     4.738    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_MULTIPLIER.V<32>
+    DSP48E2_X3Y51        DSP_M_DATA (Prop_DSP_M_DATA_DSP48E2_V[32]_V_DATA[32])
+                                                      0.046     4.784 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_M_DATA_INST/V_DATA[32]
+                         net (fo=1, routed)           0.000     4.784    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_M_DATA.V_DATA<32>
+    DSP48E2_X3Y51        DSP_ALU (Prop_DSP_ALU_DSP48E2_V_DATA[32]_ALU_OUT[47])
+                                                      0.571     5.355 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_ALU_INST/ALU_OUT[47]
+                         net (fo=1, routed)           0.000     5.355    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_ALU.ALU_OUT<47>
+    DSP48E2_X3Y51        DSP_OUTPUT (Prop_DSP_OUTPUT_DSP48E2_ALU_OUT[47]_PCOUT[47])
+                                                      0.122     5.477 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__3/DSP_OUTPUT_INST/PCOUT[47]
+                         net (fo=1, routed)           0.038     5.515    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__4/PCIN[47]
+    DSP48E2_X3Y52        DSP_ALU (Prop_DSP_ALU_DSP48E2_PCIN[47]_ALU_OUT[3])
+                                                      0.546     6.061 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__4/DSP_ALU_INST/ALU_OUT[3]
+                         net (fo=1, routed)           0.000     6.061    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__4/DSP_ALU.ALU_OUT<3>
+    DSP48E2_X3Y52        DSP_OUTPUT (Prop_DSP_OUTPUT_DSP48E2_ALU_OUT[3]_P[3])
+                                                      0.109     6.170 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__4/DSP_OUTPUT_INST/P[3]
+                         net (fo=2, routed)           0.485     6.655    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/y_03__4_n_102
+    SLICE_X39Y119        LUT2 (Prop_E6LUT_SLICEM_I0_O)
+                                                      0.037     6.692 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_35/O
+                         net (fo=1, routed)           0.014     6.706    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_35_n_0
+    SLICE_X39Y119        CARRY8 (Prop_CARRY8_SLICEM_S[4]_CO[7])
+                                                      0.156     6.862 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_20/CO[7]
+                         net (fo=1, routed)           0.026     6.888    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_20_n_0
+    SLICE_X39Y120        CARRY8 (Prop_CARRY8_SLICEM_CI_O[7])
+                                                      0.116     7.004 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_17/O[7]
+                         net (fo=26, routed)          0.400     7.404    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/c_20
+    SLICE_X38Y118        CARRY8 (Prop_CARRY8_SLICEL_S[5]_CO[7])
+                                                      0.155     7.559 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_29/CO[7]
+                         net (fo=1, routed)           0.026     7.585    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_29_n_0
+    SLICE_X38Y119        CARRY8 (Prop_CARRY8_SLICEL_CI_CO[0])
+                                                      0.052     7.637 f  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_18/CO[0]
+                         net (fo=16, routed)          0.255     7.893    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_18_n_7
+    SLICE_X39Y118        LUT3 (Prop_G6LUT_SLICEM_I1_O)
+                                                      0.090     7.983 r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_14/O
+                         net (fo=2, routed)           0.153     8.136    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s10_pi_reg_reg[9][2]
+    SLICE_X38Y118        FDRE                                         r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_14_psdsp_1/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_pl_0 rise edge)
@@ -315,17 +312,17 @@ Slack (MET) :             0.493ns  (required time - arrival time)
                          net (fo=1, routed)           0.135     6.801    sys_i/psu/inst/pl_clk_unbuffered[0]
     BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
                                                       0.025     6.826 r  sys_i/psu/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
-    X0Y1 (CLOCK_ROOT)    net (fo=23905, routed)       1.541     8.367    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/aclk
-    SLICE_X33Y136        FDRE                                         r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_6_psdsp_1/C
-                         clock pessimism              0.159     8.526    <hidden>
-                         clock uncertainty           -0.139     8.387    <hidden>
-    SLICE_X33Y136        FDRE (Setup_HFF_SLICEL_C_D)
-                                                      0.025     8.412    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[8]_i_6_psdsp_1
+    X0Y1 (CLOCK_ROOT)    net (fo=23588, routed)       1.555     8.381    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/aclk
+    SLICE_X38Y118        FDRE                                         r  sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_14_psdsp_1/C
+                         clock pessimism              0.097     8.478    <hidden>
+                         clock uncertainty           -0.139     8.339    <hidden>
+    SLICE_X38Y118        FDRE (Setup_FFF2_SLICEL_C_D)
+                                                      0.025     8.364    sys_i/oru_top/inst/u_ai_oru_7p2x_core/u_S10_DVR24Basis/r_s11_pr_reg_reg[9]_i_14_psdsp_1
   -------------------------------------------------------------------
-                         required time                          8.412    <hidden>
-                         arrival time                          -7.919    <hidden>
+                         required time                          8.364    <hidden>
+                         arrival time                          -8.136    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.493    <hidden>
+                         slack                                  0.228    <hidden>
 
 
 
@@ -334,21 +331,21 @@ Slack (MET) :             0.493ns  (required time - arrival time)
 Min Delay Paths
 --------------------------------------------------------------------------------------
 Slack (MET) :             0.010ns  (arrival time - required time)
-  Source:                 sys_i/smc_dma/inst/s00_entry_pipeline/s00_mmu/inst/r_sreg/m_vector_i_reg[1128]/C
+  Source:                 sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_child_addr_cntr_lsh_reg[13]/C
                             (rising edge-triggered cell FDRE clocked by clk_pl_0  {rise@0.000ns fall@3.333ns period=6.666ns})
-  Destination:            sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0/DINPBDINP[1]
-                            (rising edge-triggered cell RAMB36E2 clocked by clk_pl_0  {rise@0.000ns fall@3.333ns period=6.666ns})
+  Destination:            sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_xfer_addr_reg_reg[13]/D
+                            (rising edge-triggered cell FDRE clocked by clk_pl_0  {rise@0.000ns fall@3.333ns period=6.666ns})
   Path Group:             clk_pl_0
   Path Type:              Hold (Min at Slow Process Corner)
   Requirement:            0.000ns  (clk_pl_0 rise@0.000ns - clk_pl_0 rise@0.000ns)
-  Data Path Delay:        0.173ns  (logic 0.058ns (33.526%)  route 0.115ns (66.474%))
+  Data Path Delay:        0.173ns  (logic 0.057ns (32.884%)  route 0.116ns (67.116%))
   Logic Levels:           0  
-  Clock Path Skew:        0.191ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    1.915ns
-    Source Clock Delay      (SCD):    1.574ns
-    Clock Pessimism Removal (CPR):    0.150ns
-  Clock Net Delay (Source):      1.414ns (routing 0.533ns, distribution 0.881ns)
-  Clock Net Delay (Destination): 1.716ns (routing 0.591ns, distribution 1.125ns)
+  Clock Path Skew:        0.101ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.851ns
+    Source Clock Delay      (SCD):    1.598ns
+    Clock Pessimism Removal (CPR):    0.151ns
+  Clock Net Delay (Source):      1.438ns (routing 0.533ns, distribution 0.905ns)
+  Clock Net Delay (Destination): 1.652ns (routing 0.591ns, distribution 1.061ns)
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -358,13 +355,13 @@ Slack (MET) :             0.010ns  (arrival time - required time)
                          net (fo=1, routed)           0.135     0.135    sys_i/psu/inst/pl_clk_unbuffered[0]
     BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
                                                       0.025     0.160 r  sys_i/psu/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
-    X0Y1 (CLOCK_ROOT)    net (fo=23905, routed)       1.414     1.574    sys_i/smc_dma/inst/s00_entry_pipeline/s00_mmu/inst/r_sreg/aclk
-    SLICE_X4Y118         FDRE                                         r  sys_i/smc_dma/inst/s00_entry_pipeline/s00_mmu/inst/r_sreg/m_vector_i_reg[1128]/C
+    X0Y1 (CLOCK_ROOT)    net (fo=23588, routed)       1.438     1.598    sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/m_axi_s2mm_aclk
+    SLICE_X9Y147         FDRE                                         r  sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_child_addr_cntr_lsh_reg[13]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X4Y118         FDRE (Prop_BFF_SLICEM_C_Q)
-                                                      0.058     1.632 r  sys_i/smc_dma/inst/s00_entry_pipeline/s00_mmu/inst/r_sreg/m_vector_i_reg[1128]/Q
-                         net (fo=1, routed)           0.115     1.747    sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/dina[69]
-    RAMB36_X0Y23         RAMB36E2                                     r  sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0/DINPBDINP[1]
+    SLICE_X9Y147         FDRE (Prop_FFF_SLICEM_C_Q)
+                                                      0.057     1.655 r  sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_child_addr_cntr_lsh_reg[13]/Q
+                         net (fo=3, routed)           0.116     1.772    sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_child_addr_cntr_lsh_reg[13]
+    SLICE_X8Y146         FDRE                                         r  sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_xfer_addr_reg_reg[13]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_pl_0 rise edge)
@@ -373,14 +370,14 @@ Slack (MET) :             0.010ns  (arrival time - required time)
                          net (fo=1, routed)           0.171     0.171    sys_i/psu/inst/pl_clk_unbuffered[0]
     BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
                                                       0.028     0.199 r  sys_i/psu/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
-    X0Y1 (CLOCK_ROOT)    net (fo=23905, routed)       1.716     1.915    sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/clka
-    RAMB36_X0Y23         RAMB36E2                                     r  sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0/CLKBWRCLK
-                         clock pessimism             -0.150     1.765    <hidden>
-    RAMB36_X0Y23         RAMB36E2 (Hold_RAMB36E2_RAMB36_CLKBWRCLK_DINPBDINP[1])
-                                                     -0.028     1.737    sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0
+    X0Y1 (CLOCK_ROOT)    net (fo=23588, routed)       1.652     1.851    sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/m_axi_s2mm_aclk
+    SLICE_X8Y146         FDRE                                         r  sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_xfer_addr_reg_reg[13]/C
+                         clock pessimism             -0.151     1.700    <hidden>
+    SLICE_X8Y146         FDRE (Hold_FFF2_SLICEL_C_D)
+                                                      0.062     1.762    sys_i/dma0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_xfer_addr_reg_reg[13]
   -------------------------------------------------------------------
-                         required time                         -1.737    <hidden>
-                         arrival time                           1.747    <hidden>
+                         required time                         -1.762    <hidden>
+                         arrival time                           1.772    <hidden>
   -------------------------------------------------------------------
                          slack                                  0.010    <hidden>
 

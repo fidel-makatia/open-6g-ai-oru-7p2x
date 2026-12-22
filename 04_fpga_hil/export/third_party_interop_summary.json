@@ -1,0 +1,190 @@
+{
+  "release": "v2.1.0",
+  "overall_status": "ALL_3_PILLARS_PASSED",
+  "pillar1_ietf_pyang_and_rfc6241_netconf": {
+    "pyang_version": "pyang 2.7.1",
+    "yang_files_audited": [
+      "o-ran-wg4-core-bundle.yang",
+      "o-ran-ai-oru-ext.yang"
+    ],
+    "pyang_strict_canonical_lint_errors": 0,
+    "pyang_strict_canonical_lint_warnings": 0,
+    "rfc6241_framed_xml_rpcs_verified": 5,
+    "netconf_framing_versions_tested": [
+      "1.0 (]]>]]>)",
+      "1.1 (Chunked #<len>)"
+    ]
+  },
+  "pillar2_wireshark_tshark_4plane_dissector": {
+    "tshark_version": "TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).",
+    "golden_pcap_file": "open6g_ai_oru_wg4_4plane_golden.pcap",
+    "golden_pcap_bytes": 8584,
+    "total_frames_audited": 17,
+    "malformed_packets": 0,
+    "expert_warnings_or_errors": 0,
+    "dissected_protocols": [
+      "eth",
+      "vlan (0x8100)",
+      "ptp (0x88F7)",
+      "ecpri (0xAEFE)",
+      "oran_fh_cus (ST0/ST1/Ext11/ST3 + UNC16/BFP14/BFP9/MuLaw8/AI-FH4)"
+    ],
+    "frame_summaries": [
+      "1   0.000000 Xilinx_06:72:00 \u2192 IEEEI&MSocie_00:00:00 PTPv2 96 Announce Message",
+      "2   0.000050 Xilinx_06:72:00 \u2192 IEEEI&MSocie_00:00:00 PTPv2 64 Sync Message",
+      "3   0.000100 Xilinx_06:72:00 \u2192 IEEEI&MSocie_00:00:00 PTPv2 64 Follow_Up Message",
+      "4   0.000150 Xilinx_06:72:00 \u2192 IEEEI&MSocie_00:00:00 PTPv2 64 Delay_Req Message",
+      "5   0.000200 Xilinx_06:72:00 \u2192 IEEEI&MSocie_00:00:00 PTPv2 80 Delay_Resp Message",
+      "6   0.000250 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-C 64 C-Plane, Type: 0 (Unused RBs), Id: 1 (PRB:   0- 50)",
+      "7   0.000300 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-C 64 C-Plane, Type: 1 (Most channels), Id: 1 (all PRBs)",
+      "8   0.000350 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-C 64 C-Plane, Type: 1 (Most channels), Id: 1 (PRB:   0- 48 (every-other))",
+      "9   0.000400 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-C 96 C-Plane, Type: 1 (Most channels), Id: 1 (PRB:   0- 15)",
+      "10   0.000450 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-C 64 C-Plane, Type: 3 (PRACH/mixed-\u03bc), Id: 1 (PRB:   0- 11)",
+      "11   0.000500 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-U 1472 U-Plane, Id: 1 (PRB:   0- 50)",
+      "12   0.000550 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-U 1408 U-Plane, Id: 1 (PRB:  51- 99)",
+      "13   0.000600 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-U 736 U-Plane, Id: 1 (PRB:   0- 15)",
+      "14   0.000650 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-U 816 U-Plane, Id: 1 (PRB:   0- 15)",
+      "15   0.000700 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-U 448 U-Plane, Id: 1 (PRB:   0- 15)",
+      "16   0.000750 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-U 1488 U-Plane, Id: 1 (PRB:   0-110)",
+      "17   0.000800 Intel_aa:55:01 \u2192 Xilinx_06:72:00 O-RAN-FH-U 1200 U-Plane, Id: 1 (PRB: 111-199)"
+    ]
+  },
+  "pillar3_ocudu_srsran_and_live_aup_zu3_silicon": {
+    "upstream_odu_stack": "Linux Foundation OCUDU (srsRAN Project) lib/ofh",
+    "upstream_git_commit": "dd68007",
+    "upstream_version": "26.12.0",
+    "hardware_target": "Real Digital AUP-ZU3 (XCZU3EG-2SFVC784E @ 150.0 MHz, PL_SIG=0x06077202)",
+    "saved_interop_pcap": "ocudu_srsran_100mhz_bfp9_dl_ul_interop.pcap",
+    "saved_interop_pcap_frames": 13,
+    "total_bidirectional_cases": 9,
+    "passed_cases": 9,
+    "results": [
+      {
+        "bw_mhz": 20,
+        "num_prbs": 51,
+        "subcarriers": 612,
+        "codec": "UNC16",
+        "ocudu_dl_frames": 3,
+        "zu3_ul_frames": 2,
+        "sw_dl_evm_pct": 0.0001,
+        "live_zu3_silicon_dl_evm_pct": 0.0228,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.0098,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 20,
+        "num_prbs": 51,
+        "subcarriers": 612,
+        "codec": "BFP14",
+        "ocudu_dl_frames": 3,
+        "zu3_ul_frames": 2,
+        "sw_dl_evm_pct": 0.0001,
+        "live_zu3_silicon_dl_evm_pct": 0.0228,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.0098,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 20,
+        "num_prbs": 51,
+        "subcarriers": 612,
+        "codec": "BFP9",
+        "ocudu_dl_frames": 2,
+        "zu3_ul_frames": 1,
+        "sw_dl_evm_pct": 0.3218,
+        "live_zu3_silicon_dl_evm_pct": 0.3221,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.3218,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 40,
+        "num_prbs": 106,
+        "subcarriers": 1272,
+        "codec": "UNC16",
+        "ocudu_dl_frames": 5,
+        "zu3_ul_frames": 4,
+        "sw_dl_evm_pct": 0.0001,
+        "live_zu3_silicon_dl_evm_pct": 0.0231,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.01,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 40,
+        "num_prbs": 106,
+        "subcarriers": 1272,
+        "codec": "BFP14",
+        "ocudu_dl_frames": 5,
+        "zu3_ul_frames": 4,
+        "sw_dl_evm_pct": 0.0001,
+        "live_zu3_silicon_dl_evm_pct": 0.0231,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.01,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 40,
+        "num_prbs": 106,
+        "subcarriers": 1272,
+        "codec": "BFP9",
+        "ocudu_dl_frames": 4,
+        "zu3_ul_frames": 3,
+        "sw_dl_evm_pct": 0.3103,
+        "live_zu3_silicon_dl_evm_pct": 0.3118,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.3103,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 100,
+        "num_prbs": 273,
+        "subcarriers": 3276,
+        "codec": "UNC16",
+        "ocudu_dl_frames": 11,
+        "zu3_ul_frames": 10,
+        "sw_dl_evm_pct": 0.0001,
+        "live_zu3_silicon_dl_evm_pct": 0.0238,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.0104,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 100,
+        "num_prbs": 273,
+        "subcarriers": 3276,
+        "codec": "BFP14",
+        "ocudu_dl_frames": 10,
+        "zu3_ul_frames": 9,
+        "sw_dl_evm_pct": 0.0001,
+        "live_zu3_silicon_dl_evm_pct": 0.0238,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.0104,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      },
+      {
+        "bw_mhz": 100,
+        "num_prbs": 273,
+        "subcarriers": 3276,
+        "codec": "BFP9",
+        "ocudu_dl_frames": 7,
+        "zu3_ul_frames": 6,
+        "sw_dl_evm_pct": 0.3279,
+        "live_zu3_silicon_dl_evm_pct": 0.3291,
+        "live_zu3_to_ocudu_ul_evm_pct": 0.3279,
+        "fpga_dropped_packets": 0,
+        "tshark_malformed_packets": 0,
+        "status": "PASS"
+      }
+    ]
+  }
+}

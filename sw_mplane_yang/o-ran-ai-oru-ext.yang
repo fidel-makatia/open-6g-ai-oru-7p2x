@@ -1,35 +1,122 @@
 module o-ran-ai-oru-ext {
   yang-version 1.1;
   namespace "urn:o-ran:ai-oru-ext:2.0";
-  prefix "o-ran-ai";
+  prefix o-ran-ai;
 
-  organization "Open-6G AI-O-RU Open-Source Project (O-RAN WG4 / nGRG Compatible)";
+  organization
+    "Open-6G AI-O-RU Open-Source Project (O-RAN WG4 / nGRG Compatible)";
+  contact
+    "Web:   <https://github.com/fidel-makatia/open-6g-ai-oru-7p2x>
+     Email: <fidelmakatia@gmail.com>";
   description
-    "O-RAN WG4 M-Plane YANG augmentation for Category-B Section Extension Type 11
-     beamforming, 4-bit AI-FH4 / Spatial-Subband Neural Fronthaul (udCompMeth=0xF),
-     and runtime Q2.13 Soft-CFR + 24-Tap Widely-Linear DVR GaN PA predistortion.";
+    "O-RAN WG4 M-Plane YANG 1.1 augmentation for Category-B Section Extension
+     Type 11 beamforming, 4-bit AI-FH4 / Spatial-Subband Neural Fronthaul
+     (udCompMeth = 0xF), and runtime Q2.13 Soft-CFR + 24-Tap Widely-Linear DVR
+     GaN PA predistortion.
 
-  revision "2026-12-20" {
-    description "v2.0.0 — Full 4-Plane WG4 Conformance + Category-B AI-Native 6G O-RU.";
+     Copyright (c) 2026 Fidel Makatia. Licensed under Apache-2.0.";
+
+  revision 2026-12-21 {
+    description
+      "v2.1.0 — Full RFC 7950 / RFC 8407 pyang --strict --lint compliant
+       Category-B AI-Native 6G O-RU extension module.";
+    reference
+      "O-RAN.WG4.CUS.0-R004-v17.01, O-RAN.WG4.MP.0-R004-v15.00, and O-RAN nGRG";
   }
 
   container ai-oru-capabilities {
     config false;
-    leaf category { type enumeration { enum CAT_A; enum CAT_B_AI; } default CAT_B_AI; }
-    leaf supported-bandwidths-mhz { type string; default "20,40,100,200,400"; }
-    leaf supported-compression-methods { type string; default "UNC16,BFP14,BFP9,MULAW8,AI-FH4"; }
-    leaf on-fabric-fft-size { type uint16; default 4096; }
-    leaf on-fabric-dpd-taps { type uint8; default 24; }
+    description
+      "Read-only hardware capability advertisement of the Open-6G AI-O-RU silicon.";
+    leaf category {
+      type enumeration {
+        enum CAT_A {
+          description
+            "O-RAN Category-A O-RU without precoding in the radio unit.";
+        }
+        enum CAT_B_AI {
+          description
+            "O-RAN Category-B O-RU with Section Extension Type 11 beamforming
+             and AI-native fronthaul / PA predistortion.";
+        }
+      }
+      description
+        "Supported O-RAN WG4 O-RU category.";
+    }
+    leaf supported-bandwidths-mhz {
+      type string;
+      description
+        "Comma-separated list of supported NR/6G channel bandwidths in MHz.";
+    }
+    leaf supported-compression-methods {
+      type string;
+      description
+        "Comma-separated list of supported U-Plane compression codecs.";
+    }
+    leaf on-fabric-fft-size {
+      type uint16;
+      description
+        "Unified hardware Low-PHY FFT/IFFT transform size in complex points.";
+    }
+    leaf on-fabric-dpd-taps {
+      type uint8;
+      description
+        "Number of hardware Widely-Linear DVR GaN DPD taps on FPGA fabric.";
+    }
   }
 
   container ai-oru-config {
-    leaf active-carrier-bw-mhz { type uint16; default 100; }
-    leaf active-scs-khz { type uint16; default 30; }
-    leaf active-compression { type string; default "AI-FH4"; }
-    leaf cplane-in-pl-enable { type boolean; default true; }
-    leaf catb-beamforming-enable { type boolean; default true; }
-    leaf gan-dpd-wldvr24-enable { type boolean; default true; }
-    leaf cfr-threshold-q13 { type uint16; default 4506; }
-    leaf iq-imbalance-comp-enable { type boolean; default true; }
+    description
+      "Read-write runtime configuration for Category-B AI-Native O-RU features.";
+    leaf active-carrier-bw-mhz {
+      type uint16;
+      units "MHz";
+      default "100";
+      description
+        "Active carrier channel bandwidth in MHz (20, 40, 100, 200, 400).";
+    }
+    leaf active-scs-khz {
+      type uint16;
+      units "kHz";
+      default "30";
+      description
+        "Active OFDM subcarrier spacing in kHz (15, 30, 60, 120).";
+    }
+    leaf active-compression {
+      type string;
+      default "AI-FH4";
+      description
+        "Active U-Plane compression codec identifier.";
+    }
+    leaf cplane-in-pl-enable {
+      type boolean;
+      default "true";
+      description
+        "Enable zero-CPU inline FPGA PL termination of WG4 C-Plane grants.";
+    }
+    leaf catb-beamforming-enable {
+      type boolean;
+      default "true";
+      description
+        "Enable Category-B Section Extension Type 11 per-PRB beamforming.";
+    }
+    leaf gan-dpd-wldvr24-enable {
+      type boolean;
+      default "true";
+      description
+        "Enable 24-tap Q2.13 Widely-Linear DVR GaN PA digital predistortion.";
+    }
+    leaf cfr-threshold-q13 {
+      type uint16;
+      default "4506";
+      description
+        "Soft Crest-Factor Reduction (Soft-CFR) clipping threshold in Q2.13.";
+    }
+    leaf iq-imbalance-comp-enable {
+      type boolean;
+      default "true";
+      description
+        "Enable uplink analog RF front-end IQ imbalance whitening.";
+    }
   }
 }

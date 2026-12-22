@@ -1,9 +1,10 @@
-# Open-6G AI-O-RU v2.0 (`open-6g-ai-oru-7p2x`)
+# Open-6G AI-O-RU v2.1 (`open-6g-ai-oru-7p2x`)
 
-**A Full 4-Plane (`U-Plane + C-Plane + S-Plane + M-Plane`) O-RAN WG4 Standards-Compliant (`CUS.0-R004-v17.01`, `MP.0-v15.00`, `CONF.0-R004-v11.00`) Category-B & AI-Native `7.80 GHz` 6G FR3 Digital O-RU Verified on Live Zynq UltraScale+ Silicon (`AUP-ZU3`), Co-Designed with On-Fabric `4096-FFT` Low-PHY, `24-Tap WL-DVR24` GaN PA DPD, NVIDIA Sionna PHY (`5G NR LDPC`), Sionna RT CUDA AD, and an ONNX GPU Neural O-DU**
+**A Full 4-Plane (`U-Plane + C-Plane + S-Plane + M-Plane`) O-RAN WG4 Standards-Compliant (`CUS.0-R004-v17.01`, `MP.0-v15.00`, `CONF.0-R004-v11.00`) Category-B & AI-Native `7.80 GHz` 6G FR3 Digital O-RU Verified on Live Zynq UltraScale+ Silicon (`AUP-ZU3`) and Interoperable Out-of-the-Box with Upstream Linux Foundation `OCUDU` (`srsRAN Project`), Official `Wireshark` (`oran_fh_cus`), and `IETF pyang --strict`, Co-Designed with On-Fabric `4096-FFT` Low-PHY, `24-Tap WL-DVR24` GaN PA DPD, NVIDIA Sionna PHY (`5G NR LDPC`), Sionna RT CUDA AD, and an ONNX GPU Neural O-DU**
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![O-RAN WG4](https://img.shields.io/badge/O--RAN_WG4_v17.01_%2F_CONF_v11.00-43%2F43_Tests_PASS_(4--Plane_Cat--B_%2B_AI)-0057B8.svg)](#2-head-to-head-comparison-with-sota-open-source-o-rus--43-test-wg4-conformance-campaign)
+[![Third-Party Interop](https://img.shields.io/badge/Upstream_Interop-OCUDU_(srsRAN)_9%2F9_%7C_Wireshark_0_Err_%7C_pyang_--strict-009E73.svg)](#7-third-party-community--industry-interoperability-validation-ocudu--srsran--wireshark--ietf-pyang)
 [![NVIDIA Sionna](https://img.shields.io/badge/NVIDIA-Sionna_PHY_%2B_RT_v2.2.1_%2B_ONNX_GPU_O--DU-76B900.svg)](#4-uplink-co-design-4-bit-ai-fh4-o-ru--nvidia-sionna-5g-nr-ldpc-gpu-neural-o-du)
 [![AMD Zynq UltraScale+](https://img.shields.io/badge/Silicon_Verified-Real_Digital_AUP--ZU3_(XCZU3EG_%40_150_MHz)-E01A4F.svg)](#6-live-zynq-ultrascale-silicon-verification--ps-vs-pl-c-plane-offload-ablation)
 
@@ -13,11 +14,11 @@
 
 ---
 
-## Executive Summary & What's New in `v2.0.0`
+## Executive Summary & What's New in `v2.1.0`
 
 Open-source O-RAN Split-7.2x Radio Units have historically forced researchers to choose between **standards-compliant 5G NR Category-A protocol/low-PHY stacks** (e.g., UCSD's **SORU**, `arXiv:2612.09502`) that lack Category-B beamforming, learned sub-8-bit fronthaul compression, and nonlinear GaN PA digital predistortion, OR **AI-RAN / DPD accelerators** that omit full wire-format O-RAN WG4 4-plane termination and `4096-point` Low-PHY OFDM/PRACH hardware.
 
-**`open-6g-ai-oru-7p2x` `v2.0.0` unifies both worlds in a single `150.0 MHz` timing-closed Zynq UltraScale+ (`XCZU3EG`) FPGA architecture:**
+**`open-6g-ai-oru-7p2x` `v2.1.0` unifies both worlds in a single `150.0 MHz` timing-closed Zynq UltraScale+ (`XCZU3EG`) FPGA architecture — now verified end-to-end against unmodified third-party upstream community & industry tools (`Linux Foundation OCUDU / srsRAN Project`, `Wireshark 4.2.2`, and `IETF pyang 2.7.1 --strict --lint`):**
 1. **Full 4-Plane O-RAN WG4 Standards Stack (`O-RAN.WG4.CUS.0-R004-v17.01`, `MP.0-v15.00`, `CONF.0-R004-v11.00`):**
    - **On-Fabric S-Plane (`EtherType 0x88F7`):** Hardware IEEE 1588v2 L2 PTP ingress timestamper, 96-bit (`64b ns + 32b 2^-32 ns`) fractional-NCO PHC, ITU-T G.8275.1 (`domain=24`, `clockClass 248 -> 6 -> 7 -> 248 -> 6`) 30 s holdover state machine (`0.117 ns` RMS), and 650-capture (`2,490 s`) LLS-C1/C2/C3 dynamic wander tracking (`0.0623 ppb < 1.0 ppb`).
    - **On-Fabric C-Plane (`0x8100 VLAN + 0xAEFE eCPRI msgType 0x02`):** Zero-CPU PL parser for Section Types **`0` (Idle/Guard)**, **`1` (DL/UL + Category-B `Section Extension Type 11` Per-Symbol Complex Beamforming Weights)**, and **`3` (NR `139`-Length Zadoff-Chu Short-PRACH)**, with hardware `T2a`/`Ta3` Delay-Management (`DLM`) Early/On-Time/Late window enforcement, WG4 PM counters, `O(1)` M-Plane epoch invalidation, and a 128-slot BRAM Grant Pacer.
@@ -185,11 +186,43 @@ Open-source O-RAN Split-7.2x Radio Units have historically forced researchers to
 | Hardware / System Metric | Verified Value | Provenance |
 | :--- | :--- | :--- |
 | **Target Silicon & Live JTAG IDs** | `Real Digital AUP-ZU3 (xczu3eg-sfvc784-2-e)` (`CSU_IDCODE = 0x14710093`, `PL_SIG = 0x06077202`) | Live JTAG + COM7 UART |
-| **Validated PL Clock & Timing Margin** | **`149.999 MHz`** (`WNS = +0.493 ns`, `TNS = 0.000 ns`, `WHS = +0.010 ns`, Est. `Fmax = 162.0 MHz`) | Vivado 2026.1 Post-Route |
-| **Post-Route XCZU3EG Utilization (`4-Plane WG4 + xfft:9.1 + AI_ORU_7P2X_DUT`)** | **`207 / 360` `DSP48E2` (`57.50%`)**, `17,184` LUTs (`24.35%`), `17,699` FFs (`12.54%`), `16` BRAM Tiles, `0` Dividers | Vivado 2026.1 Post-Route |
+| **Validated PL Clock & Timing Margin** | **`149.999 MHz`** (`WNS = +0.228 ns`, `TNS = 0.000 ns`, `WHS = +0.010 ns`, Est. `Fmax = 155.3 MHz`) | Vivado 2026.1 Post-Route |
+| **Post-Route XCZU3EG Utilization (`4-Plane WG4 + xfft:9.1 + AI_ORU_7P2X_DUT`)** | **`207 / 360` `DSP48E2` (`57.50%`)**, `17,076` LUTs (`24.20%`), `17,382` FFs (`12.32%`), `16` BRAM Tiles, `0` Dividers | Vivado 2026.1 Post-Route |
 | **Live Silicon `100 MHz` `1024-QAM` Low-PHY EVM (`xfft:9.1`)** | **`0.041%` (`UNC16`), `0.041%` (`BFP14`), `0.227%` (`BFP9`), `0.969%` (`MuLaw8`), `0.041%` (`UL 4096-FFT`)** (`64-QAM AI-FH4`: **`3.466% < 8.0%`**) | Live AUP-ZU3 `43/43` Suite |
 | **Single-Port `1,024-RE` / `4,096-Sample` O-RU Latency** | **`6.980 us`** (`1024-RE`) / **`27.467 us` core** / **`30.453 us` DMA** (**`36.53x`** vs. L1/L2-Cached 128-bit ARMv8 NEON `1112.45 us`) | Hardware `CNTPCT_EL0` |
-| **Bidirectional Silicon Stress & WG4 Conformance** | **`100 / 100` Split-7.2x frames (`0` JTAG/CRC mismatches)** + **`43 / 43` O-RAN WG4 + 6G Cat-B Conformance Tests PASSED** | Live AUP-ZU3 JTAG + DMA |
+| **Bidirectional Silicon Stress, WG4, & Upstream Interop** | **`100 / 100` Split-7.2x frames (`0` JTAG/CRC mismatches)** + **`43 / 43` WG4 Tests PASS** + **`9 / 9` `OCUDU/srsRAN <-> AUP-ZU3` Silicon Interop PASS** | Live AUP-ZU3 JTAG + DMA |
+
+---
+
+## 7. Third-Party Community & Industry Interoperability Validation (`OCUDU / srsRAN` + `Wireshark` + `IETF pyang`)
+
+To enable immediate zero-gatekeeper community adoption without requiring access to proprietary O-RAN OTIC testbeds, `v2.1.0` validates every plane of `open-6g-ai-oru-7p2x` directly against **unmodified upstream industry & open-source reference tools** (`tests/run_third_party_interop_audit.py` & `tests/ocudu_srsran_odu_interop_cli.cpp`):
+
+![Third-Party Interoperability: OCUDU/srsRAN + Wireshark tshark + IETF pyang + Live AUP-ZU3](docs/figures/fig7_third_party_interop_srsran_wireshark.png)
+
+### Pillar 1 — Official IETF `pyang --strict --canonical --lint` YANG 1.1 & RFC 6241 NETCONF Wire Framing
+- **Tool:** `pyang 2.7.1` (`RFC 7950` + `RFC 8407` strict/canonical IETF linter) + `lxml.etree` XML RPC validator.
+- **Result:** **`0` errors and `0` warnings** across `sw_mplane_yang/o-ran-wg4-core-bundle.yang` and `sw_mplane_yang/o-ran-ai-oru-ext.yang`; **`5 / 5` `RFC 6241` wire-framed NETCONF RPCs** (`v1.0` `]]>]]>` EOM & `v1.1` `#<len>\n...\n##\n` chunked framing, `ncclient`-compatible) verified cleanly.
+
+### Pillar 2 — Unmodified Upstream `Wireshark` / `tshark 4.2.2` (`oran_fh_cus`, `ecpri`, `ptp`, `vlan`) Dissector Audit
+- **Committed Golden Capture:** `04_fpga_hil/export/open6g_ai_oru_wg4_4plane_golden.pcap` (`17` frames, `8.58 KB` — open directly in Wireshark!).
+- **Coverage:** All `5` IEEE 1588-2008 / ITU-T G.8275.1 L2 `PTPv2` (`0x88F7`, `domainNumber=24`) messages (`Announce`, Two-Step `Sync` + `Follow_Up`, `Delay_Req` + `Delay_Resp`), all `5` WG4 C-Plane (`0xAEFE`, `msgType=0x02`) configurations (`ST0` Idle, `ST1` 100 MHz `all PRBs`, `ST1` `rb=1 every-other`, `ST1 + Category-B ExtType=11` 8-port beamforming bundle, and `ST3` NR Short-PRACH), and `7` `MTU-1500` WG4 U-Plane (`msgType=0x00`) frames spanning all `5` codecs (`UNC16`, `BFP14`, `BFP9`, `MuLaw8` `udCompMeth=0x3`, and `4-Bit AI-FH4` `udCompMeth=0xF`).
+- **Result:** **`17 / 17` frames dissected with `0` `_ws.malformed` packets and `0` `_ws.expert` warnings/errors** (`tshark -2 -r 04_fpga_hil/export/open6g_ai_oru_wg4_4plane_golden.pcap -o oran_fh_cus.oran.ud_comp_hdr_down:TRUE -o oran_fh_cus.oran.ud_comp_hdr_up:TRUE -o oran_fh_cus.oran.num_bf_antennas:8 -o oran_fh_cus.oran.num_weights_per_bundle:8`).
+
+### Pillar 3 — Unmodified Upstream Linux Foundation `OCUDU` (`srsRAN Project` `v26.12.0`, `lib/ofh`) <-> Live `AUP-ZU3` Silicon
+Using unmodified upstream **`ocudu::ofh`** (`cplane_message_builder`, `uplane_message_builder`, `uplane_message_decoder`), **`ocudu::ecpri`** (`packet_builder`, `packet_decoder_use_header_payload_size`), and **`ocudu::ether`** (`vlan_frame_builder`, `vlan_frame_decoder`) at commit `dd68007` (`04_fpga_hil/export/ocudu_srsran_100mhz_bfp9_dl_ul_interop.pcap`):
+
+| Carrier BW | PRBs (`Subcarriers`) | WG4 Codec | `OCUDU` DL Frames (`MTU-1500`) | **Live `AUP-ZU3` (`4096-IFFT`) DL `256-QAM` EVM** | `AUP-ZU3` UL Frames (`MTU-1500`) | **Live `AUP-ZU3` (`4096-FFT`) -> `OCUDU` UL `256-QAM` EVM** | FPGA Drops / `tshark` Errors |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `20 MHz` | `51` (`612`) | `UNC16` | `3` (`1 CP + 2 UP`) | **`0.023%`** (`< 3.5%`) | `2` | **`0.010%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `20 MHz` | `51` (`612`) | `BFP14` | `3` (`1 CP + 2 UP`) | **`0.023%`** (`< 3.5%`) | `2` | **`0.010%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `20 MHz` | `51` (`612`) | `BFP9` | `2` (`1 CP + 1 UP`) | **`0.322%`** (`< 3.5%`) | `1` | **`0.322%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `40 MHz` | `106` (`1,272`) | `UNC16` | `5` (`1 CP + 4 UP`) | **`0.023%`** (`< 3.5%`) | `4` | **`0.010%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `40 MHz` | `106` (`1,272`) | `BFP14` | `5` (`1 CP + 4 UP`) | **`0.023%`** (`< 3.5%`) | `4` | **`0.010%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `40 MHz` | `106` (`1,272`) | `BFP9` | `4` (`1 CP + 3 UP`) | **`0.312%`** (`< 3.5%`) | `3` | **`0.310%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `100 MHz` | `273` (`3,276`) | `UNC16` | `11` (`1 CP + 10 UP`) | **`0.024%`** (`< 3.5%`) | `10` | **`0.010%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `100 MHz` | `273` (`3,276`) | `BFP14` | `10` (`1 CP + 9 UP`) | **`0.024%`** (`< 3.5%`) | `9` | **`0.010%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
+| `100 MHz` | `273` (`3,276`) | `BFP9` | `7` (`1 CP + 6 UP`) | **`0.329%`** (`< 3.5%`) | `6` | **`0.328%`** (`< 3.5%`) | **`0 / 0` (`PASS`)** |
 
 ---
 
@@ -197,22 +230,23 @@ Open-source O-RAN Split-7.2x Radio Units have historically forced researchers to
 
 ```text
 open-6g-ai-oru-7p2x/
-├── src/open6g_ai_oru/                      # Installable v2.0 Python package (WG4 M/S/C/U-Planes, Low-PHY, AI-FH4, Neural O-DU, Q2.13)
-├── sw_mplane_yang/                         # O-RAN WG4 v17.0 + o-ran-ai-oru-ext YANG 1.1 schema descriptors
+├── src/open6g_ai_oru/                      # Installable v2.1 Python package (WG4 M/S/C/U-Planes, RFC 6241, Low-PHY, AI-FH4, Neural O-DU)
+├── sw_mplane_yang/                         # RFC 7950/8407 pyang --strict --lint compliant O-RAN WG4 v17.0 + o-ran-ai-oru-ext YANG 1.1
 ├── 01_hfss_oru_panel/                      # Ansys HFSS 2025 R2 7.80 GHz 8-port (4T4R dual-pol) panel + committed .s8p/.npz
 ├── 02_sionna_odu_7p2x/                     # OpenUSD scene, Sionna RT AD, Sionna PHY 5G LDPC + ONNX GPU O-DU, Green PA bench
 ├── 03_simulink_rtl/                        # Programmatic MATLAB R2025a Simulink 14-stage II=1 model + generated Verilog RTL
-├── 04_fpga_hil/                            # On-fabric 4-plane WG4 + xfft:9.1 RTL, SystemVerilog xsim TB, Vivado TCL, AUP-ZU3 HIL
+├── 04_fpga_hil/                            # On-fabric 4-plane WG4 + xfft:9.1 RTL, xsim TB, Vivado TCL, AUP-ZU3 HIL, & .pcap goldens
 ├── 05_figures_audit/                       # 300-DPI IEEE figure & SORU-benchmarked README generators
 ├── 06_blender_60s_film/                    # 60-second (1,440-frame) 1080p Blender 5.2 Cycles RTX OptiX showcase pipeline
-├── docs/figures/                           # 6 audited 300-DPI IEEE figures
-└── tests/                                  # 43-test live-silicon WG4 conformance runner & 7-stage end-to-end auditor
+├── docs/figures/                           # 7 audited 300-DPI IEEE figures (HFSS, Sionna, BLER, GaN DPD, Silicon, & Upstream Interop)
+└── tests/                                  # 43-test WG4 suite, OCUDU/srsRAN C++17 CLI + Wireshark/pyang audit, & 7-stage offline verifier
 ```
 
 ### Quick Start (Clean Clone — No Licensed HFSS Rerun Required)
 
 ```bash
 pip install -e .
+pyang --strict --canonical --lint sw_mplane_yang/*.yang
 python tests/verify_open6g_ai_oru_end_to_end.py
 ```
 

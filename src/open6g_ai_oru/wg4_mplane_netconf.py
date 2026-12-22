@@ -426,3 +426,107 @@ class ORANWG4MPlaneServer:
         rec = {"kind": log_kind, "sftp_url": sftp_url, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
         self.sftp_uploads.append(rec)
         return {"ok": True, "upload": rec}
+
+    @staticmethod
+    def frame_rfc6241_wire_message(xml_text: str, *, base_1_1_chunked: bool = True) -> bytes:
+        """Frame an XML payload using standard RFC 6241 §4.2 Chunked Framing (`v1.1`) or §4.3 EOM (`v1.0`)."""
+        raw = xml_text.encode("utf-8")
+        if not base_1_1_chunked:
+            return raw + b"]]>]]>"
+        return f"\n#{len(raw)}\n".encode("ascii") + raw + b"\n##\n"
+
+    @staticmethod
+    def unframe_rfc6241_wire_message(wire_bytes: bytes) -> tuple[str, str]:
+        """Unframe an incoming RFC 6241 `v1.1` chunked or `v1.0` `]]>]]>` EOM wire message (`ncclient`-compatible)."""
+        if wire_bytes.endswith(b"]]>]]>"):
+            return wire_bytes[:-6].decode("utf-8"), "1.0"
+        if not (wire_bytes.startswith(b"\n#") and wire_bytes.endswith(b"\n##\n")):
+            raise ValueError("Malformed RFC 6241 chunked NETCONF frame")
+        body = wire_bytes[:-4]
+        chunks: list[bytes] = []
+        pos = 0
+        while pos < len(body):
+            if body[pos : pos + 2] != b"\n#":
+                raise ValueError(f"Expected RFC 6241 chunk marker '\\n#' at byte {pos}")
+            nl = body.index(b"\n", pos + 2)
+            clen = int(body[pos + 2 : nl].decode("ascii"))
+            cstart = nl + 1
+            cend = cstart + clen
+            if cend > len(body):
+                raise ValueError("RFC 6241 chunk length exceeds frame buffer")
+            chunks.append(body[cstart:cend])
+            pos = cend
+        return b"".join(chunks).decode("utf-8"), "1.1"
+
+    def dispatch_rfc6241_wire_rpc(self, sid: int, framed_rpc: bytes) -> dict[str, Any]:
+        """Parse an RFC 6241 framed XML `<rpc message-id=\"...\">` request and return a framed RFC 6241 `<rpc-reply>`."""
+        xml_in, framing_ver = self.unframe_rfc6241_wire_message(framed_rpc)
+        ns_nc = "urn:ietf:params:xml:ns:netconf:base:1.0"
+        root = ET.fromstring(xml_in)
+        local_root = root.tag.split("}")[-1]
+        if local_root != "rpc":
+            raise ValueError(f"Expected <rpc> root element, got <{local_root}>")
+        msg_id = root.attrib.get("message-id", "1")
+        if len(root) == 0:
+            raise ValueError("Empty <rpc> body")
+        op_el = root[0]
+        op_name = op_el.tag.split("}")[-1]
+
+        reply_root = ET.Element(f"{{{ns_nc}}}rpc-reply", {"message-id": msg_id})
+        if op_name in ("get", "get-config"):
+            filt_el = next((c for c in op_el if c.tag.split("}")[-1] == "filter"), None)
+            sub_key = filt_el[0].tag.split("}")[-1] if (filt_el is not None and len(filt_el) > 0) else None
+            res = self.rpc_get(sid, subtree_filter=sub_key)
+            if not res.get("ok"):
+                err_el = ET.SubElement(reply_root, f"{{{ns_nc}}}rpc-error")
+                ET.SubElement(err_el, f"{{{ns_nc}}}error-type").text = "protocol"
+                ET.SubElement(err_el, f"{{{ns_nc}}}error-tag").text = str(res.get("error_tag", "operation-failed"))
+            else:
+                data_el = ET.SubElement(reply_root, f"{{{ns_nc}}}data")
+                for top_k, top_v in res["data"].items():
+                    c_el = ET.SubElement(
+                        data_el,
+                        top_k,
+                        {"xmlns": "urn:o-ran:ai-oru-ext:2.0" if top_k == "ai-oru-ext" else "urn:o-ran:wg4-core:17.0"},
+                    )
+                    if isinstance(top_v, dict):
+                        for leaf_k, leaf_v in top_v.items():
+                            if not isinstance(leaf_v, (dict, list)):
+                                lf = ET.SubElement(c_el, str(leaf_k))
+                                lf.text = str(leaf_v).lower() if isinstance(leaf_v, bool) else str(leaf_v)
+        elif op_name == "edit-config":
+            cfg_el = next((c for c in op_el if c.tag.split("}")[-1] == "config"), None)
+            bw_val: int | None = None
+            comp_val: str | None = None
+            ep_name: str | None = None
+            if cfg_el is not None:
+                for node in cfg_el.iter():
+                    ln = node.tag.split("}")[-1]
+                    if ln in ("active-bw-mhz", "active-carrier-bw-mhz") and node.text:
+                        bw_val = int(node.text.strip())
+                    elif ln in ("compression-method", "active-compression") and node.text:
+                        comp_val = node.text.strip()
+                        ep_name = "eaxc-ul-0"
+            res = self.rpc_edit_uplane_config(sid, bw_mhz=bw_val, endpoint_name=ep_name, compression=comp_val)
+            if res.get("ok"):
+                ET.SubElement(reply_root, f"{{{ns_nc}}}ok")
+            else:
+                err_el = ET.SubElement(reply_root, f"{{{ns_nc}}}rpc-error")
+                ET.SubElement(err_el, f"{{{ns_nc}}}error-type").text = "application"
+                ET.SubElement(err_el, f"{{{ns_nc}}}error-tag").text = str(res.get("error_tag", "invalid-value"))
+        elif op_name == "create-subscription":
+            res = self.rpc_create_subscription(sid)
+            if res.get("ok"):
+                ET.SubElement(reply_root, f"{{{ns_nc}}}ok")
+        elif op_name == "supervision-watchdog-reset":
+            res = self.rpc_supervision_watchdog_reset(sid)
+            if res.get("ok"):
+                ET.SubElement(reply_root, f"{{{ns_nc}}}ok")
+        else:
+            err_el = ET.SubElement(reply_root, f"{{{ns_nc}}}rpc-error")
+            ET.SubElement(err_el, f"{{{ns_nc}}}error-type").text = "rpc"
+            ET.SubElement(err_el, f"{{{ns_nc}}}error-tag").text = "operation-not-supported"
+
+        xml_out = ET.tostring(reply_root, encoding="unicode")
+        wire_out = self.frame_rfc6241_wire_message(xml_out, base_1_1_chunked=(framing_ver == "1.1"))
+        return {"ok": True, "message_id": msg_id, "framing": framing_ver, "reply_xml": xml_out, "reply_wire": wire_out}

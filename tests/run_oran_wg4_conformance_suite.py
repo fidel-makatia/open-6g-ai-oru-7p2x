@@ -299,7 +299,7 @@ def build_ul_lowphy_wire_capture(td_4096: np.ndarray, *, slot_id: int = 0, symbo
     iq_inter[1::2] = im16
     sub_slot = (slot_id >> 2) & 0xF
     slot_sym = ((slot_id & 0x3) << 6) | (symbol_id & 0x3F)
-    ul_hdr6 = struct.pack("!BBBBBB", 0x90, 1, sub_slot, slot_sym, 0, 0)
+    ul_hdr6 = struct.pack("!BBBBBB", 0x10, 1, sub_slot, slot_sym, 0, 0)
     return wrap_l2_vlan_ecpri_frame(
         ecpri_msg_type=0x04,
         ecpri_payload=ul_hdr6 + iq_inter.tobytes(),
@@ -833,7 +833,7 @@ def main() -> None:
         # Assemble Single Batched XSDB Tcl Script
         full_tcl = [
             "connect",
-            "after 300",
+            "after 1000",
             'targets -set -nocase -filter {name =~ "*PSU*"}',
             "catch {rst -system}",
             "after 600",
