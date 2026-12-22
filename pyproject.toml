@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open6g-ai-oru"
-version = "2.1.0"
+version = "2.2.0"
 description = "Full 4-Plane O-RAN WG4 Standards-Compliant Category-B & AI-Native 6G FR3 Digital O-RU + On-Fabric 4096-FFT + GaN DPD + Sionna GPU O-DU"
 readme = "README.md"
 license = {text = "Apache-2.0"}

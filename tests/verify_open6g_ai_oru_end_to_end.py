@@ -185,12 +185,14 @@ def audit_simulink_and_aup_zu3_silicon(frame0_rx: np.ndarray) -> None:
 
 def audit_media_and_docs() -> None:
     figs = sorted((ROOT / "docs" / "figures").glob("fig*.png"))
-    assert len(figs) >= 6, f"Expected >= 6 IEEE figures, found {len(figs)}"
+    showcase_figs = sorted((ROOT / "docs" / "figures").glob("showcase_0*.png"))
+    assert len(figs) >= 7, f"Expected >= 7 IEEE figures, found {len(figs)}"
+    assert len(showcase_figs) == 6, f"Expected 6 NVIDIA Aerial showcase graphics, found {len(showcase_figs)}"
     gif_p = ROOT / "docs" / "video" / "open6g_ai_oru_7p2x_preview.gif"
     mp4_p = ROOT / "docs" / "video" / "open6g_ai_oru_7p2x_60s_1080p.mp4"
     assert (ROOT / "README.md").exists()
-    v_msg = f"60s 1080p Film ({mp4_p.stat().st_size / 1e6:.2f} MB) + GIF" if (mp4_p.exists() and gif_p.exists()) else "README + IEEE Figures (video hosted on GitHub Release)"
-    print(f"[AUDIT 6/7 PASS] {len(figs)} IEEE 300-DPI Figures & {v_msg} Verified!")
+    v_msg = f"60s 1080p Film ({mp4_p.stat().st_size / 1e6:.2f} MB) + GIF" if (mp4_p.exists() and gif_p.exists()) else "README + Showcase Graphics (video hosted on GitHub Release)"
+    print(f"[AUDIT 6/7 PASS] {len(showcase_figs)} Aerial Showcase Graphics + {len(figs)} IEEE 300-DPI Figures & {v_msg} Verified!")
 
 
 def _read_pcap(path: Path) -> list[bytes]:

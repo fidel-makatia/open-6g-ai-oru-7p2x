@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Fidel Makatia
 # SPDX-License-Identifier: Apache-2.0
-"""Open-Source Standards-Compliant O-RAN WG4 (CUS + M-Plane + S-Plane) Category-B & AI-Native 6G FR3 O-RU Library (v2.1.0)."""
+"""Open-Source Standards-Compliant O-RAN WG4 (CUS + M-Plane + S-Plane) Category-B & AI-Native 6G FR3 O-RU Library (v2.2.0)."""
 
 from .fronthaul import (
     UD_COMP_AIFH4,
@@ -101,4 +101,4 @@ __all__ = [
     "wrap_l2_vlan_ecpri_frame",
     "write_ethernet_pcap",
 ]
-__version__ = "2.1.0"
+__version__ = "2.2.0"
