@@ -1,0 +1,77 @@
+{
+  "repository": "open-6g-ai-oru-7p2x",
+  "title": "Open-6G AI-O-RU (7.80 GHz Split-7.2x Bidirectional AI-FH4 + GaN DPD FPGA O-RU)",
+  "gpu_device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "torch_version": "2.16.0+cu135",
+  "gpu3gppchan_validation": {
+    "library": "gpu3gppchan v0.1.7 (CUDA C++ TR 38.901)",
+    "profile": "3GPP CDL-C (100 ns, Directional 3GPP Pattern)",
+    "carrier_freq_ghz": 7.8,
+    "max_doppler_hz": 216.82,
+    "numerology_mu": 2,
+    "subcarriers": 3276,
+    "metric_name": "Post-ZF MU-MIMO SINR_dB (higher better)",
+    "headline_22db_baseline": 7.0243,
+    "headline_22db_proposed_fpga": 20.7064
+  },
+  "aerial_lls_validation": {
+    "library": "aerial-lls v0.1.0 (PyTorch CUDA cuPHY)",
+    "execution_device": "cuda:0",
+    "pusch_case_7018_tb_bits": 32,
+    "pusch_case_7018_bit_errors": 0,
+    "pusch_grid_shape": [
+      3276,
+      14,
+      4
+    ],
+    "pdsch_case_3001_detection_errors": 0,
+    "pdsch_grid_shape": [
+      3276,
+      14,
+      4
+    ],
+    "q213_fpga_quantization_evm_on_cuphy_pdsch_pct": 0.00269,
+    "wall_time_s": 13.756
+  },
+  "aerial_sls_validation": {
+    "library": "aerial-sls v0.1.0 (PyTorch CUDA Multi-Cell 3GPP System-Level Simulator)",
+    "execution_device": "cuda:0",
+    "num_cells": 3,
+    "num_ues": 24,
+    "carrier_freq_ghz": 7.8,
+    "ue_speed_kmh": 30.0,
+    "bs_upa": [
+      2,
+      2
+    ],
+    "baseline_mean_cell_throughput_gbps": 0.3853,
+    "proposed_mean_cell_throughput_gbps": 0.6066,
+    "cell_throughput_gain_pct": 57.44,
+    "baseline_median_ue_throughput_mbps": 49.69,
+    "proposed_median_ue_throughput_mbps": 60.01,
+    "baseline_95th_ue_throughput_mbps": 142.06,
+    "proposed_95th_ue_throughput_mbps": 193.52,
+    "mean_scheduled_mumimo_layers": 3.682,
+    "wall_time_s": 99.263
+  },
+  "sls_to_lls_dump_bridge": {
+    "sls_to_lls_bridge_verified": true,
+    "exported_files": [
+      "channel.npz",
+      "bfw.npz",
+      "slot_config.txt"
+    ],
+    "sample_channel_key": "slot_1/ue_1",
+    "sample_channel_shape": [
+      32,
+      3264
+    ],
+    "sample_bfw_key": "slot_1/cell_1",
+    "sample_bfw_shape": [
+      136,
+      60
+    ],
+    "scheduled_allocations_slot1": 30
+  },
+  "figure_path": "docs/figures/nvidia_aerial_ecosystem_validation.png"
+}
